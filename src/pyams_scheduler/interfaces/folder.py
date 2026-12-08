@@ -37,6 +37,9 @@ class ITaskContainer(IContainer):
                  readonly=True)
 
 
+TASK_FOLDER_ICON_CLASS = 'far fa-reg-folder'
+
+
 class ITaskFolder(ITaskContainer):
     """Task folder interface"""
 

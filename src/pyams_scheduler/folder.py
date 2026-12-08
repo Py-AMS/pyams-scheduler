@@ -20,7 +20,7 @@ from zope.interface import implementer
 from zope.schema.fieldproperty import FieldProperty
 
 from pyams_scheduler.interfaces import ITask, ITaskContainerRoles, MANAGE_SCHEDULER_PERMISSION
-from pyams_scheduler.interfaces.folder import ITaskContainer, ITaskFolder
+from pyams_scheduler.interfaces.folder import ITaskContainer, ITaskFolder, TASK_FOLDER_ICON_CLASS
 from pyams_security.interfaces import IDefaultProtectionPolicy, IRolesPolicy, IViewContextPermissionChecker
 from pyams_security.property import RolePrincipalsFieldProperty
 from pyams_security.security import ProtectedObjectMixin, ProtectedObjectRoles
@@ -83,7 +83,7 @@ class TaskFolder(TaskContainer):
     """Task folder"""
 
     label = _("Folder")
-    icon_class = 'far fa-folder'
+    icon_class = TASK_FOLDER_ICON_CLASS
 
     name = FieldProperty(ITaskFolder['name'])
 

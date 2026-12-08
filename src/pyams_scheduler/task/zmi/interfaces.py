@@ -10,8 +10,18 @@
 
 from zope.interface import Interface
 
+from pyams_table.interfaces import ITable
+
 __docformat__ = 'restructuredtext'
 
 
 class ITaskInnerEditForm(Interface):
     """Task inner properties edit form interface"""
+
+
+class ITaskNotificationsTable(ITable):
+    """Task notifications table interface"""
+
+
+class ITaskNotificationsView(Interface):
+    """Task notifications view interface"""

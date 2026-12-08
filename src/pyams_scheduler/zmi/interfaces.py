@@ -14,7 +14,7 @@
 
 """
 
-__docformat__ = 'restructuredtext'
+from zope.interface import Interface
 
 from pyams_form.interfaces import DISPLAY_MODE, INPUT_MODE
 from pyams_form.interfaces.form import IForm
@@ -22,6 +22,8 @@ from pyams_form.interfaces.widget import IWidget
 from pyams_form.template import widget_template_config
 from pyams_layer.interfaces import IPyAMSLayer
 from pyams_table.interfaces import ITable
+
+__docformat__ = 'restructuredtext'
 
 
 @widget_template_config(mode=INPUT_MODE,
@@ -39,6 +41,9 @@ class ITaskForm(IForm):
 class ITaskContainerTable(ITable):
     """Task container table marker interface"""
 
+
+class ITaskContainerView(Interface):
+    """Task container view marker interface"""
 
 class IPipelineTaskContainerTable(ITaskContainerTable):
     """Pipeline task container table marker interface"""

@@ -17,7 +17,7 @@ This module provides components used to manage tasks notifications.
 
 from pyramid.decorator import reify
 from pyramid.view import view_config
-from zope.interface import Interface
+from zope.interface import Interface, implementer
 from zope.intid import IIntIds
 
 from pyams_form.ajax import ajax_form_config
@@ -31,19 +31,20 @@ from pyams_scheduler.interfaces.task import IMailNotification, ITaskNotification
     ITaskNotificationContainer
 from pyams_scheduler.interfaces.task.pipeline import IPipelineTask
 from pyams_scheduler.task.zmi import TaskBaseFormMixin
+from pyams_scheduler.task.zmi.interfaces import ITaskNotificationsTable, ITaskNotificationsView
 from pyams_scheduler.zmi import TaskContainerTable
 from pyams_skin.interfaces.viewlet import IContentPrefixViewletManager
 from pyams_skin.viewlet.menu import MenuItem
 from pyams_table.interfaces import IColumn, IValues
 from pyams_utils.adapter import ContextRequestViewAdapter, adapter_config
+from pyams_utils.factory import factory_config
 from pyams_utils.registry import get_utility
 from pyams_utils.traversing import get_parent
 from pyams_utils.url import absolute_url
 from pyams_viewlet.viewlet import viewlet_config
 from pyams_zmi.form import AdminModalAddForm, AdminModalDisplayForm, AdminModalEditForm
 from pyams_zmi.helper.container import delete_container_element, switch_element_attribute
-from pyams_zmi.helper.event import get_json_table_row_add_callback, \
-    get_json_table_row_refresh_callback
+from pyams_zmi.helper.event import get_json_table_row_add_event, get_json_table_row_refresh_event
 from pyams_zmi.interfaces import IAdminLayer
 from pyams_zmi.interfaces.table import ITableElementEditor
 from pyams_zmi.interfaces.viewlet import IContextAddingsViewletManager
@@ -83,25 +84,27 @@ class TaskNotificationsView(TaskBaseFormMixin, AdminModalDisplayForm):
 # Task notifications table
 #
 
+@factory_config(ITaskNotificationsTable)
 class TaskNotificationsTable(Table):
     """Task notifications table"""
+
+    sort_on = 1
 
     @reify
     def data_attributes(self):
         attributes = super().data_attributes
         container = ITaskNotificationContainer(self.context)
         attributes['table'].update({
-            'data-ams-location': absolute_url(container, self.request),
-            'data-ams-order': '1,asc'
+            'data-ams-location': absolute_url(container, self.request)
         })
         return attributes
 
     display_if_empty = True
 
 
-@adapter_config(required=(ITask, IAdminLayer, TaskNotificationsTable),
+@adapter_config(required=(ITask, IAdminLayer, ITaskNotificationsTable),
                 provides=IValues)
-@adapter_config(required=(IPipelineTask, IAdminLayer, TaskNotificationsTable),
+@adapter_config(required=(IPipelineTask, IAdminLayer, ITaskNotificationsTable),
                 provides=IValues)
 class TaskNotificationsTableValues(ContextRequestViewAdapter):
     """Task notifications table values adapter"""
@@ -113,7 +116,7 @@ class TaskNotificationsTableValues(ContextRequestViewAdapter):
 
 
 @adapter_config(name='enabled',
-                required=(ITask, IAdminLayer, TaskNotificationsTable),
+                required=(ITask, IAdminLayer, ITaskNotificationsTable),
                 provides=IColumn)
 class TaskNotificationsTableEnabledColumn(AttributeSwitcherColumn):
     """Task notifications table enabled column"""
@@ -129,14 +132,17 @@ class TaskNotificationsTableEnabledColumn(AttributeSwitcherColumn):
 
 @view_config(name='switch-active-notification.json',
              context=ITaskNotificationContainer, request_type=IPyAMSLayer,
-             renderer='json', xhr=True)
+             renderer='json')
 def switch_active_notification(request):
     """Switch active notification"""
-    return switch_element_attribute(request)
+    return switch_element_attribute(request,
+                                    container_factory=ITaskNotificationContainer,
+                                    table_factory=ITaskNotificationsTable,
+                                    parent_intf=ITask)
 
 
 @adapter_config(name='label',
-                required=(ITask, IAdminLayer, TaskNotificationsTable),
+                required=(ITask, IAdminLayer, ITaskNotificationsTable),
                 provides=IColumn)
 class TaskNotificationsTableNameColumn(NameColumn):
     """Task notifications table label column"""
@@ -145,7 +151,7 @@ class TaskNotificationsTableNameColumn(NameColumn):
 
 
 @adapter_config(name='send-errors-only',
-                required=(ITask, IAdminLayer, TaskNotificationsTable),
+                required=(ITask, IAdminLayer, ITaskNotificationsTable),
                 provides=IColumn)
 class TaskNotificationsTableErrorsColumn(IconColumn):
     """Task notifications table errors-only column"""
@@ -168,7 +174,7 @@ class TaskNotificationsTableErrorsColumn(IconColumn):
 
 
 @adapter_config(name='send-empty',
-                required=(ITask, IAdminLayer, TaskNotificationsTable),
+                required=(ITask, IAdminLayer, ITaskNotificationsTable),
                 provides=IColumn)
 class TaskNotificationsTableEmptyColumn(IconColumn):
     """Task notifications table empty reports column"""
@@ -191,19 +197,23 @@ class TaskNotificationsTableEmptyColumn(IconColumn):
 
 
 @adapter_config(name='trash',
-                required=(ITask, IAdminLayer, TaskNotificationsTable),
+                required=(ITask, IAdminLayer, ITaskNotificationsTable),
                 provides=IColumn)
 class TaskNotificationsTableTrashColumn(TrashColumn):
     """Task notifications table trash column"""
 
 
 @view_config(name='delete-element.json',
-             context=ITaskNotificationContainer, request_type=IPyAMSLayer,
-             renderer='json', xhr=True,
-             permission=MANAGE_TASKS_PERMISSION)
+             context=ITaskNotificationContainer,
+             request_type=IPyAMSLayer, request_method='POST',
+             permission=MANAGE_TASKS_PERMISSION,
+             renderer='json')
 def delete_task_notification(request):
     """Delete task notification"""
-    return delete_container_element(request)
+    return delete_container_element(request,
+                                    container_factory=ITaskNotificationContainer,
+                                    table_factory=ITaskNotificationsTable,
+                                    parent_intf=ITask)
 
 
 #
@@ -213,11 +223,12 @@ def delete_task_notification(request):
 @viewlet_config(name='task-notifications-table',
                 context=ITask, layer=IAdminLayer, view=TaskNotificationsView,
                 manager=IContentPrefixViewletManager, weight=10)
+@implementer(ITaskNotificationsView)
 class TaskNotificationsTableView(InnerTableAdminView):
     """Task notifications table view"""
 
     title = _("Task notifications")
-    table_class = TaskNotificationsTable
+    table_class = ITaskNotificationsTable
     table_label = _("List of defined task notifications")
 
 
@@ -246,9 +257,9 @@ class TaskNotificationAddFormRenderer(ContextRequestViewAdapter):
         if not changes:
             return None
         return {
-            'callbacks': [
-                get_json_table_row_add_callback(self.context, self.request,
-                                                TaskNotificationsTable, changes)
+            '@myams.events': [
+                get_json_table_row_add_event(self.context, self.request,
+                                             ITaskNotificationsTable, changes)
             ]
         }
 
@@ -277,10 +288,10 @@ class TaskNotificationEditFormRenderer(ContextRequestViewAdapter):
         task = get_parent(self.context, ITask)
         return {
             'status': 'success',
-            'message': self.request.localizer.translate(self.view.success_message),
-            'callbacks': [
-                get_json_table_row_refresh_callback(task, self.request,
-                                                    TaskNotificationsTable, self.context)
+            '@myams.message': self.request.localizer.translate(self.view.success_message),
+            '@myams.events': [
+                get_json_table_row_refresh_event(task, self.request,
+                                                 ITaskNotificationsTable, self.context)
             ]
         }
 
@@ -290,7 +301,7 @@ class TaskNotificationEditFormRenderer(ContextRequestViewAdapter):
 #
 
 @viewlet_config(name='add-mail-notification.menu',
-                context=ITask, layer=IAdminLayer, view=TaskNotificationsTable,
+                context=ITask, layer=IAdminLayer, view=ITaskNotificationsTable,
                 manager=IContextAddingsViewletManager, weight=10,
                 permission=MANAGE_TASKS_PERMISSION)
 class MailNotificationAddMenu(MenuItem):

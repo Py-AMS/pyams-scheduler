@@ -32,6 +32,8 @@ POST_METHOD = 'POST'
 JSON_CONTENT_TYPE = 'application/json'
 FORM_CONTENT_TYPE = 'application/x-www-form-urlencoded'
 
+REST_TASK_ICON_CLASS = 'fab fa-battle-net'
+
 
 class IRESTCallerTaskInfo(Interface):
     """REST API caller task info"""

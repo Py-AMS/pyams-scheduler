@@ -14,6 +14,7 @@
 
 This module defines views which are used to display content history.
 """
+
 import heapq
 import math
 from datetime import timedelta
@@ -80,23 +81,15 @@ class SchedulerHistoryMenu(NavigationMenuItem):
 class SchedulerHistoryTable(Table):
     """Scheduler history table"""
 
-    sort_on = 'table-date-1'
+    sort_on = 1
     sort_order = 'descending'
     
     css_classes = {
         'table': 'table table-striped table-hover table-xs datatable'
     }
 
-    @reify
-    def data_attributes(self):
-        attributes = super().data_attributes
-        attributes['table'].update({
-            'data-ams-order': '1,desc'
-        })
-        return attributes
-
     def get_css_highlight_class(self, column, item, css_class):
-        return (css_class or '') + ' ' + TASK_STATUS_STYLES.get(item.status, 'table-warning')
+        return f"{css_class or ''} {TASK_STATUS_STYLES.get(item.status, 'table-warning')}"
     
 
 @adapter_config(required=(ITaskContainer, IAdminLayer, ISchedulerHistoryTable),
@@ -197,12 +190,12 @@ class SchedulerTaskHistoryColumn(ActionColumn):
     """Scheduler task history column"""
 
     folder_href = 'properties.html'
-    folder_icon_class = 'fas fa-edit'
+    folder_icon_class = 'fas fa-pencil'
     folder_hint = _("Rename folder")
     folder_permission = MANAGE_SCHEDULER_PERMISSION
 
     task_href = 'jobs-history.html'
-    task_icon_class = 'fas fa-history'
+    task_icon_class = 'fas fa-clock-rotate-left'
     task_hint = _("Task run history")
     task_permission = VIEW_HISTORY_PERMISSION
 

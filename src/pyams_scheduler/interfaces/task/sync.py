@@ -15,12 +15,12 @@
 This module defines interfaces used by file handlers.
 """
 
-__docformat__ = 'restructuredtext'
-
 from zope.interface import Attribute, Interface, Invalid, implementer, invariant
 from zope.schema import Bool, Int, Object, Password, TextLine, Tuple
 from zope.schema.interfaces import ITuple
 from pyams_scheduler.interfaces import ITask
+
+__docformat__ = 'restructuredtext'
 
 from pyams_scheduler import _
 
@@ -138,6 +138,9 @@ class IDirectoryInfo(Interface):
 
     def get_handler(self):
         """Get handler matching this directory"""
+
+
+SYNC_TASK_ICON_CLASS = 'fas fa-arrows-left-right-to-line'
 
 
 class IDirectorySyncTaskInfo(Interface):

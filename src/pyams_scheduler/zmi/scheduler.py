@@ -17,6 +17,7 @@ This module defines main scheduler tasks view.
 
 from zope.interface import Interface
 
+from myams_js.ui import FieldMapping, get_icon_name, ui_config
 from pyams_form.ajax import ajax_form_config
 from pyams_form.field import Fields
 from pyams_layer.interfaces import IPyAMSLayer
@@ -56,6 +57,16 @@ class SchedulerBreadcrumbItem(AdminLayerBreadcrumbItem):
     label = TASKS_SCHEDULER_LABEL
 
 
+@ui_config(mappings={
+               'icon_class': FieldMapping('icon',
+                                          converter=get_icon_name),
+               'label': FieldMapping('label',
+                                     converter=lambda value, _, request: request.localizer.translate(value)),
+               'request': FieldMapping({
+                   'action.type': 'redirect',
+                   'action.target': lambda _, menu: menu.get_href()
+               })
+           })
 @viewlet_config(name='scheduler.menu',
                 context=ISiteRoot, layer=IAdminLayer,
                 manager=IControlPanelMenu, weight=25)
@@ -87,7 +98,7 @@ class SchedulerConfigurationMenu(NavigationMenuItem):
     """Scheduler configuration menu"""
 
     label = _("Configuration")
-    icon_class = 'fas fa-sliders-h'
+    icon_class = 'fas fa-sliders'
     href = '#configuration.html'
 
 

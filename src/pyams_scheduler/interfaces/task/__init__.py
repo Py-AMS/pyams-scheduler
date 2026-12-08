@@ -129,7 +129,7 @@ class IBaseTaskScheduling(Interface):
 
     active = Bool(title=_("Activate task?"),
                   description=_("You can disable a task by selecting 'No'"),
-                  required=True,
+                  required=False,
                   default=False)
 
     start_date = Datetime(title=_("First execution date"),
@@ -284,7 +284,7 @@ class ITaskInfo(Interface):
     keep_empty_reports = Bool(title=_("Keep empty reports history?"),
                               description=_("If 'Yes', empty reports will be kept in task "
                                             "history"),
-                              required=True,
+                              required=False,
                               default=False)
 
     history_duration = Int(title=_("History duration"),
@@ -300,7 +300,7 @@ class ITaskInfo(Interface):
     attach_reports = Bool(title=_("Attach reports?"),
                           description=_("If 'Yes', reports will be attached to task history as "
                                         "external files instead of simple text output"),
-                          required=True,
+                          required=False,
                           default=False)
 
 
@@ -322,8 +322,10 @@ class ITask(ITaskInfo, IAttributeAnnotatable):
     runnable = Attribute("Is the task runnable?")
 
     internal_id = Attribute("Internal ID")
-    
+
     is_zodb_task = Attribute("Boolean marker used to flag task using ZODB")
+
+    max_transaction_attempts = Attribute("Maximum transaction attempts")
 
     def get_path(self):
         """Get task full path"""
@@ -386,18 +388,18 @@ class ITaskNotification(Interface):
 
     enabled = Bool(title=_("Enabled?"),
                    description=_("Recipient will not be notified if notification is disabled"),
-                   required=True,
+                   required=False,
                    default=True)
 
     report_errors_only = Bool(title=_("Only report errors?"),
                               description=_("If 'Yes', only error reports will be sent to given "
                                             "errors target"),
-                              required=True,
+                              required=False,
                               default=False)
 
     send_empty_reports = Bool(title=_("Send empty reports?"),
                               description=_("If 'No', empty reports will not be sent by mail"),
-                              required=True,
+                              required=False,
                               default=False)
 
     mode = Attribute("Notification mode")

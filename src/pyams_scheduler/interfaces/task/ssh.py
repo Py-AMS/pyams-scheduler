@@ -20,10 +20,12 @@ from zope.schema import Bool, Int, Object, Password, TextLine
 
 from pyams_scheduler.interfaces import ITask
 
-
 __docformat__ = 'restructuredtext'
 
 from pyams_scheduler import _  # pylint: disable=ungrouped-imports
+
+
+SSH_TASK_ICON_CLASS = 'fas fa-terminal'
 
 
 class ISSHConnectionInfo(Interface):

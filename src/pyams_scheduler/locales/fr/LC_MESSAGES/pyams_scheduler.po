@@ -1216,20 +1216,20 @@ msgstr "Requête HTTP"
 #: src/pyams_scheduler/task/pipeline.py:196
 #, python-format
 msgid "Task '{}' was executed with error"
-msgstr "Une erreur s'est produite pendant l'exécution de la tâche '{}'."
+msgstr "Une erreur s'est produite pendant l'exécution de la tâche « {} »."
 
 #: src/pyams_scheduler/task/__init__.py:364
 #: src/pyams_scheduler/task/__init__.py:422
 #: src/pyams_scheduler/task/pipeline.py:199
 #, python-format
 msgid "Task '{}' was executed without error"
-msgstr "La tâche '{}' a été exécutée sans erreur."
+msgstr "La tâche « {} » a été exécutée sans erreur."
 
 #: src/pyams_scheduler/task/__init__.py:376
 #: src/pyams_scheduler/task/__init__.py:437
 #, python-format
 msgid "An error occurred during execution of task '{}'"
-msgstr "Une erreur s'est produite pendant l'exécution de la tâche '{}'."
+msgstr "Une erreur s'est produite pendant l'exécution de la tâche « {} »."
 
 #: src/pyams_scheduler/task/pipeline.py:89
 msgid "Pipeline task"

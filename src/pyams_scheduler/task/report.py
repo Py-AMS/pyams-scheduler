@@ -61,7 +61,7 @@ class Report:
 
     def write_code(self, value):
         value = re.sub('\n*$', '', value, flags=re.MULTILINE)
-        return self.writeln(value, prefix='\n```\n', suffix='```\n\n')
+        return self.writeln(value, prefix='\n<pre><code>\n', suffix='</code></pre>\n\n')
     
     def write_shell(self, value):
         return self.write_code(re.sub('^\n', '',

@@ -20,31 +20,45 @@ from itertools import chain
 
 from pyramid.decorator import reify
 from pyramid.httpexceptions import HTTPBadRequest, HTTPNotFound
+from pyramid.location import lineage
 from pyramid.view import view_config
+from zope.container.interfaces import IOrderedContainer
 from zope.interface import Interface, implementer
+from zope.intid import IIntIds
+from zope.lifecycleevent import ObjectMovedEvent
 
+from myams_js.interfaces import IContentUIConfiguration, ITableColumnUIConfiguration
 from pyams_layer.interfaces import IPyAMSLayer
 from pyams_layer.skin import apply_skin
 from pyams_pagelet.pagelet import pagelet_config
 from pyams_scheduler.interfaces import IBaseTaskScheduling, IScheduler, ITask, MANAGE_TASKS_PERMISSION, TASKS_SCHEDULER_LABEL
 from pyams_scheduler.interfaces.folder import ITaskContainer, ITaskFolder
 from pyams_scheduler.interfaces.task.pipeline import IPipelineTask
-from pyams_scheduler.zmi.interfaces import ITaskContainerTable
+from pyams_scheduler.zmi.interfaces import IPipelineTaskContainerTable, ITaskContainerTable, ITaskContainerView
 from pyams_security.interfaces.base import VIEW_SYSTEM_PERMISSION
 from pyams_table.column import GetAttrColumn
 from pyams_table.interfaces import IColumn, IValues
 from pyams_utils.adapter import ContextRequestViewAdapter, adapter_config
-from pyams_utils.factory import factory_config
+from pyams_utils.dict import camel_dict, merge_dict
+from pyams_utils.factory import create_object, factory_config
+from pyams_utils.interfaces import ICacheKeyValue, MISSING_INFO
+from pyams_utils.interfaces.traversing import IPathElements
 from pyams_utils.list import unique_iter
+from pyams_utils.registry import get_utility
+from pyams_utils.traversing import get_parent
 from pyams_utils.url import absolute_url
 from pyams_viewlet.manager import viewletmanager_config
 from pyams_zmi.helper.container import delete_container_element
+from pyams_zmi.helper.event import get_json_table_row_refresh_event
 from pyams_zmi.interfaces import IAdminLayer
 from pyams_zmi.interfaces.table import ITableElementEditor
 from pyams_zmi.interfaces.viewlet import IMenuHeader, IPropertiesMenu, ISiteManagementMenu
 from pyams_zmi.skin import AdminSkin
 from pyams_zmi.table import ActionColumn, I18nColumnMixin, IconColumn, NameColumn, Table, TableAdminView, \
     TableElementEditor, TrashColumn
+from pyams_zmi.ui.table import ColumnContentUIConfiguration, IconColumnUIConfiguration, \
+    SortableTableContentUIConfiguration, \
+    TableContentUIConfiguration, TrashColumnUIConfiguration, get_row_data
 from pyams_zmi.utils import get_object_hint
 from pyams_zmi.zmi.viewlet.menu import NavigationMenuItem
 
@@ -78,6 +92,20 @@ class SchedulerElementEditor(TableElementEditor):
 # Task container view
 #
 
+def get_table_rows(table, parent, node):
+    """Get table rows for node and its parents"""
+    rows = []
+    if ITaskContainer.providedBy(parent):
+        for subnode in parent.values():
+            row = table.setup_row(subnode)
+            row_data = get_row_data(table, row)
+            if subnode in lineage(node):
+                row_data['__expanded'] = True
+                row_data['__children'] = get_table_rows(table, subnode, node)
+            rows.append(row_data)
+    return rows
+
+
 @viewletmanager_config(name='tasks-list.menu',
                        context=ITaskContainer, layer=IAdminLayer,
                        manager=ISiteManagementMenu, weight=10,
@@ -95,7 +123,8 @@ class TaskContainerListMenu(NavigationMenuItem):
 class TaskContainerTable(Table):
     """Scheduler tasks table"""
 
-    sort_on = 'table-name-2'
+    sort_on = None
+    can_sort = False
     display_if_empty = True
 
     @property
@@ -112,7 +141,6 @@ class TaskContainerTable(Table):
         attributes = super().data_attributes
         attributes['table'].update({
             'data-ams-modules': 'container',
-            'data-ams-order': '2,asc',
             'data-ams-drop-action': 'change-parent.json'
         })
         attributes.setdefault('thead', {}).update({
@@ -142,7 +170,7 @@ class TaskContainerTable(Table):
         return super().render_row(row, css_class='droppable' if ITaskFolder.providedBy(item) else None)
 
 
-@adapter_config(required=(ITaskContainer, IAdminLayer, TaskContainerTable),
+@adapter_config(required=(ITaskContainer, IAdminLayer, ITaskContainerTable),
                 provides=IValues)
 class TaskContainerTableValues(ContextRequestViewAdapter):
     """Task container values adapter"""
@@ -150,11 +178,67 @@ class TaskContainerTableValues(ContextRequestViewAdapter):
     @property
     def values(self):
         """Scheduler tasks table values getter"""
-        yield from unique_iter(chain(self.context.folders, self.context.tasks))
+        if IOrderedContainer.providedBy(self.context):
+            yield from self.context.values()
+        else:
+            yield from sorted(self.context.values(),
+                              key=lambda x: getattr(x, 'name') or x.__name__)
+
+
+@adapter_config(required=(ITaskContainerTable, IAdminLayer),
+                provides=IContentUIConfiguration)
+class TaskContainerTableUIConfiguration(SortableTableContentUIConfiguration):
+    """Task container table content UI configuration"""
+    
+    def to_ui_config(self, **kwargs):
+        container = get_parent(self.table.context, ITaskContainer)
+        can_drag = self.request.has_permission(MANAGE_TASKS_PERMISSION, context=container)
+        if IOrderedContainer.providedBy(container):
+            return super().to_ui_config(**kwargs)
+        result = merge_dict({
+            'props': {
+                'tree': {
+                    'fields': {
+                        'api_id': '__nodeId',
+                        'parent': '__parentId',
+                        'has_children': '__hasChildren',
+                        'expanded': '__expanded',
+                        'children': '__children',
+                        'draggable': '__draggable',
+                        'accepts_children': '__acceptsChildren',
+                        'accepts': '__accepts',
+                        'node_type': '__nodeType'
+                    },
+                    'children_url': f"{{__location}}/get-task-nodes.json",
+                    'children_method': 'GET',
+                    'reload_on_expand': True,
+                    'drag_drop': can_drag,
+                    'move_url': absolute_url(container, self.request, 'move-task.json'),
+                    'move_method': 'POST',
+                    'draggable': can_drag,
+                    'accepts_children': True,
+                    'root_accepts': True,
+                    'auto_expand_delay': 500,
+                    'indent': '1.4rem',
+                    'expand_all': {
+                        'url': absolute_url(container, self.request, 'get-tasks-tree.json')
+                    }
+                }
+            }
+        }, super(SortableTableContentUIConfiguration, self).to_ui_config(**kwargs))
+        try:
+            index = result['props'].get('extensions', []).index('rowreorder')
+        except ValueError:
+            pass
+        else:
+            del result['props']['extensions'][index]
+            del result['props']['options']['row_reorder']
+            del result['props']['event_actions']['row_reorder']
+        return result
 
 
 @adapter_config(name='active',
-                required=(ITaskContainer, IAdminLayer, TaskContainerTable),
+                required=(ITaskContainer, IAdminLayer, ITaskContainerTable),
                 provides=IColumn)
 class TaskContainerActiveColumn(IconColumn):
     """Scheduler task active column"""
@@ -170,16 +254,45 @@ class TaskContainerActiveColumn(IconColumn):
 
     def get_icon_hint(self, item):
         translate = self.request.localizer.translate
-        return translate(_("Enabled task")) if IBaseTaskScheduling(item).active \
+        schedule_mode = IBaseTaskScheduling(item, None) if ITask.providedBy(item) else None
+        return translate(_("Enabled task")) if schedule_mode and schedule_mode.active \
             else translate(_("Disabled task"))
 
     def get_icon_class(self, item):
-        return 'far fa-check-square' if IBaseTaskScheduling(item).active \
-            else 'far fa-square text-danger'
+        schedule_mode = IBaseTaskScheduling(item, None) if ITask.providedBy(item) else None
+        return 'far fa-reg-square-check' if schedule_mode and schedule_mode.active \
+            else 'far fa-reg-square' if not IPipelineTask.providedBy(item.__parent__) \
+            else None
 
+
+@adapter_config(required=(TaskContainerActiveColumn, IAdminLayer),
+                provides=ITableColumnUIConfiguration)
+class TaskContainerActiveColumnUIConfiguration(IconColumnUIConfiguration):
+    """Task container active column UI configuration"""
+
+    def get_column_config(self, **kwargs):
+        """Column configuration getter"""
+        yield {
+            'width': '24px',
+            'actions': [
+                {
+                    'icon': f'{{__iconName::{self.context.id}}}',
+                    'title': f'{{__iconHint::{self.context.id}}}',
+                    'class_name': f'{{__className::{self.context.id}}}'
+                }
+            ]
+        }
+
+    def get_cell_content(self, item, colspan):
+        schedule_mode = IBaseTaskScheduling(item, None) if ITask.providedBy(item) else None
+        return merge_dict({
+            f'__className::{self.context.id}':
+                    'opacity-50' if schedule_mode and not schedule_mode.active else ''
+        }, super().get_cell_content(item, colspan))
+    
 
 @adapter_config(name='icon',
-                required=(ITaskContainer, IAdminLayer, TaskContainerTable),
+                required=(ITaskContainer, IAdminLayer, ITaskContainerTable),
                 provides=IColumn)
 class TaskContainerIconColumn(IconColumn):
     """Task container icon column"""
@@ -194,14 +307,42 @@ class TaskContainerIconColumn(IconColumn):
 
 
 @adapter_config(name='name',
-                required=(ITaskContainer, IAdminLayer, TaskContainerTable),
+                required=(ITaskContainer, IAdminLayer, ITaskContainerTable),
                 provides=IColumn)
 class TaskContainerNameColumn(NameColumn):
     """Task container name column"""
 
 
+@adapter_config(required=(TaskContainerNameColumn, IAdminLayer),
+                provides=ITableColumnUIConfiguration)
+class TaskContainerNameColumnUIConfiguration(ColumnContentUIConfiguration):
+    """Task container tree name column UI configuration"""
+    
+    def get_column_config(self, **kwargs):
+        for result in super().get_column_config(**kwargs):
+            yield merge_dict({
+                'tree_toggle': True
+            }, result)
+    
+    def get_cell_content(self, item, colspan):
+        intids = get_utility(IIntIds)
+        column = self.context
+        css_class = column.table.get_css_class('tr.selected', item=item,
+                                               render_class_attr=False)
+        return merge_dict({
+            self.context.id: self.context.get_value(item),
+            '^DT_RowClass^': css_class,
+            '__expanded': item in lineage(self.context.table.context),
+            '__nodeId': intids.register(item),
+            '__location': absolute_url(item, self.request),
+            '__parentId': intids.register(item.__parent__),
+            '__hasChildren': ITaskContainer.providedBy(item),
+            '__acceptsChildren': ITaskContainer.providedBy(item),
+        }, super().get_cell_content(item, colspan))
+
+
 @adapter_config(name='id',
-                required=(ITaskContainer, IAdminLayer, TaskContainerTable),
+                required=(ITaskContainer, IAdminLayer, ITaskContainerTable),
                 provides=IColumn)
 class TaskContainerIdColumn(I18nColumnMixin, GetAttrColumn):
     """Task container ID column"""
@@ -218,7 +359,7 @@ class TaskContainerIdColumn(I18nColumnMixin, GetAttrColumn):
 
 
 @adapter_config(name='clone',
-                required=(ITaskContainer, IAdminLayer, TaskContainerTable),
+                required=(ITaskContainer, IAdminLayer, ITaskContainerTable),
                 provides=IColumn)
 class TaskContainerCloneColumn(ActionColumn):
     """Task container clone column"""
@@ -245,7 +386,7 @@ class TaskContainerCloneColumn(ActionColumn):
 
 
 @adapter_config(name='trash',
-                required=(ITaskContainer, IAdminLayer, TaskContainerTable),
+                required=(ITaskContainer, IAdminLayer, ITaskContainerTable),
                 provides=IColumn)
 class TaskContainerTrashColumn(TrashColumn):
     """Task container trash column"""
@@ -253,9 +394,44 @@ class TaskContainerTrashColumn(TrashColumn):
     permission = MANAGE_TASKS_PERMISSION
 
 
+@adapter_config(required=(TaskContainerTrashColumn, IAdminLayer),
+                provides=ITableColumnUIConfiguration)
+class TaskContainerTrashColumnUIConfiguration(TrashColumnUIConfiguration):
+    """Task container trash column UI configuration"""
+
+    def get_column_config(self, **kwargs):
+        """Column configuration getter"""
+        intids = get_utility(IIntIds)
+        for result in super().get_column_config(**kwargs):
+            result.get('actions')[0]['payload'].update({
+                'context': hex(intids.queryId(self.context.table.context))[2:]
+            })
+            yield result
+
+
+@view_config(name='delete-element.json',
+             context=ITaskContainer,
+             request_type=IPyAMSLayer, request_method='POST',
+             permission=MANAGE_TASKS_PERMISSION,
+             renderer='json')
+def delete_container_task(request):
+    """Delete scheduler task"""
+    intids = get_utility(IIntIds)
+    context = None
+    context_id = request.get_param('context')
+    if context_id:
+        context = intids.queryObject(int(context_id, 16))
+    return delete_container_element(request,
+                                    container_factory=ITaskContainer,
+                                    table_factory=IPipelineTaskContainerTable
+                                            if IPipelineTask.providedBy(context) else ITaskContainerTable,
+                                    parent=context)
+
+
 @pagelet_config(name='tasks-list.html',
                 context=ITaskContainer, layer=IPyAMSLayer,
                 permission=VIEW_SYSTEM_PERMISSION)
+@implementer(ITaskContainerView)
 class TaskContainerView(TableAdminView):
     """Task container view"""
 
@@ -267,65 +443,151 @@ class TaskContainerView(TableAdminView):
     def back_url(self):
         """Form back URL getter"""
         if IScheduler.providedBy(self.context):
-            return absolute_url(self.request.root, self.request, 'admin#utilities.html')  # pylint: disable=no-member
+            return '/admin#utilities.html'
         return absolute_url(self.context.__parent__, self.request, 'admin')
 
     back_url_target = None
 
 
-@view_config(name='change-parent.json',
-             context=ITaskContainer, request_type=IPyAMSLayer,
-             permission=MANAGE_TASKS_PERMISSION,
-             renderer='json', xhr=True)
-def change_parent(request):
-    """Update task parent"""
+@view_config(name='get-task-nodes.json',
+             context=ITaskContainer,
+             request_type=IPyAMSLayer,
+             permission=VIEW_SYSTEM_PERMISSION,
+             renderer='json')
+def get_tree(request):
+    """Get tasks tree"""
     apply_skin(request, AdminSkin)
-    container = ITaskContainer(request.context)
-    source_name = request.params.get('source')
-    if (not source_name) or (source_name not in container):
-        raise HTTPNotFound
-    parent_name = request.params.get('parent')
-    if (not parent_name) or (parent_name not in container):
-        raise HTTPNotFound
-    source = container[source_name]
-    parent = container[parent_name]
-    parent[source.__name__] = source
-    del container[source.__name__]
-    if ITask.providedBy(source):
-        source.reset()
-    return {
-        'status': 'reload'
-    }
+    context = request.context
+    table = create_object(ITaskContainerTable, context=context, request=request)
+    table.update()
+    result = []
+    for item in context.values() if IOrderedContainer.providedBy(context) else sorted(context.values(), key=lambda x: x.name):
+        row = table.setup_row(item)
+        result.append(get_row_data(table, row))
+    return camel_dict({
+        'status': 'success',
+        'rows': result
+    })
 
 
-@view_config(name='move-to-parent.json',
-             context=ITaskContainer, request_type=IPyAMSLayer,
-             permission=MANAGE_TASKS_PERMISSION,
-             renderer='json', xhr=True)
-def move_to_parent(request):
-    """Move element to grandparent"""
+@view_config(name='get-tasks-tree.json',
+             context=ITaskContainer,
+             request_type=IPyAMSLayer,
+             permission=VIEW_SYSTEM_PERMISSION,
+             renderer='json')
+def get_tasks_tree(request):
+    """Get tasks tree"""
+
+    def get_tree_values(parent):
+        """Iterator over container tree items"""
+        for item in parent.values() if IOrderedContainer.providedBy(parent) \
+                else sorted(parent.values(), key=lambda x: x.name):
+            yield item
+            if ITaskContainer.providedBy(item):
+                yield from get_tree_values(item)
+
     apply_skin(request, AdminSkin)
-    container = ITaskContainer(request.context)
-    source_name = request.params.get('source')
-    if (not source_name) or (source_name not in container):
-        raise HTTPNotFound
-    parent = container.__parent__
-    if not ITaskContainer.providedBy(parent):
-        raise HTTPBadRequest
-    source = container[source_name]
-    parent[source.__name__] = source
-    del container[source.__name__]
-    if ITask.providedBy(source):
-        source.reset()
-    return {
-        'status': 'success'
-    }
+    context = request.context
+    table = create_object(ITaskContainerTable, context=context, request=request)
+    table.update()
+    result = []
+    for item in get_tree_values(context):
+        row = table.setup_row(item)
+        result.append(get_row_data(table, row))
+    return camel_dict({
+        'status': 'success',
+        'rows': result
+    })
 
 
-@view_config(name='delete-element.json',
-             context=ITaskContainer, request_type=IPyAMSLayer,
+@view_config(name='move-task.json',
+             context=ITaskContainer,
+             request_type=IPyAMSLayer,
              permission=MANAGE_TASKS_PERMISSION,
-             renderer='json', xhr=True)
-def delete_container_task(request):
-    """Delete scheduler task"""
-    return delete_container_element(request)
+             renderer='json')
+def move_task(request):
+    """Move task to another position"""
+    apply_skin(request, AdminSkin)
+    translate = request.localizer.translate
+    intids = get_utility(IIntIds)
+    # extract context ID and path
+    context_id = intids.queryId(request.context)
+    # extract request params
+    node_id = request.get_param('nodeId', type=int, nullable=True)
+    old_parent_id = request.get_param('oldParentId', type=int, nullable=True)
+    new_parent_id = request.get_param('newParentId', type=int, nullable=True)
+    index = request.get_param('index', type=int)
+    # check parameters
+    if not node_id:
+        return {
+            'status': 'error',
+            '@myams.message': translate(_("Missing node ID parameter"))
+        }
+    node = intids.queryObject(node_id)
+    if node is None:
+        return {
+            'status': 'error',
+            '@myams.message': translate(_("Invalid node ID parameter"))
+        }
+    node_path = IPathElements(node)
+    if context_id not in node_path.parents:
+        return {
+            'status': 'error',
+            '@myams.message': translate(_("This node is not a child of the current context"))
+        }
+    old_parent = intids.queryObject(old_parent_id) if old_parent_id else request.context
+    old_parent_path = IPathElements(old_parent)
+    if context_id not in old_parent_path.parents:
+        return {
+            'status': 'error',
+            '@myams.message': translate(_("Old parent is not a child of the current context"))
+        }
+    if old_parent_id and (old_parent_id not in node_path.parents):
+        return {
+            'status': 'error',
+            '@myams.message': translate(_("Old parent is not a parent of the current node"))
+        }
+    new_parent = intids.queryObject(new_parent_id) if new_parent_id else request.context
+    if not ITaskContainer.providedBy(new_parent):
+        return {
+            'status': 'error',
+            '@myams.message': translate(_("New parent is not a site container"))
+        }
+    new_parent_path = IPathElements(new_parent)
+    if context_id not in new_parent_path.parents:
+        return {
+            'status': 'error',
+            '@myams.message': translate(_("New parent is not a child of the current context"))
+        }
+    if node_id in new_parent_path.parents:
+        return {
+            'status': 'error',
+            '@myams.message': translate(_("Can't reparent object to one of it's children"))
+        }
+    # mode child to new parent
+    if (node.__parent__ is old_parent) and (node.__parent__ is not new_parent):
+        new_name = old_name = node.__name__
+        if old_name in new_parent:
+            idx = 1
+            new_name = f'{old_name}-{idx:02}'
+            while new_name in new_parent:
+                idx += 1
+                new_name = f'{old_name}-{idx:02}'
+        new_parent[new_name] = node
+        del old_parent[old_name]
+        request.registry.notify(ObjectMovedEvent(node, old_parent, old_name, new_parent, new_name))
+    # check new parent children order
+    if IOrderedContainer.providedBy(new_parent):
+        parent_keys = list(new_parent.keys())
+        parent_keys.remove(node.__name__)
+        parent_keys.insert(index, node.__name__)
+        new_parent.updateOrder(parent_keys)
+    return {
+        'status': 'success',
+        '@myams.events': [
+            # the displayed tree table is the one of the request context: its ID
+            # (which depends on its context) must be used, whatever the new parent
+            get_json_table_row_refresh_event(request.context, request,
+                                             ITaskContainerTable, node)
+        ]
+    }

@@ -32,7 +32,7 @@ from zope.schema.fieldproperty import FieldProperty
 from pyams_scheduler.interfaces.task import ITask, TASK_STATUS_ERROR, TASK_STATUS_FAIL, TASK_STATUS_OK
 from pyams_scheduler.interfaces.task.pipeline import IPipelineOutput
 from pyams_scheduler.interfaces.task.report import ITaskResultReportInfo
-from pyams_scheduler.interfaces.task.rest import GET_METHOD, IRESTCallerTask, JSON_CONTENT_TYPE
+from pyams_scheduler.interfaces.task.rest import GET_METHOD, IRESTCallerTask, JSON_CONTENT_TYPE, REST_TASK_ICON_CLASS
 from pyams_scheduler.task import Task
 from pyams_scheduler.task.pipeline import BasePipelineOutput
 from pyams_security.interfaces.names import UNCHANGED_PASSWORD
@@ -54,7 +54,7 @@ class RESTCallerTask(Task):
     """REST API caller task"""
 
     label = _("HTTP service")
-    icon_class = 'fab fa-battle-net'
+    icon_class = REST_TASK_ICON_CLASS
 
     base_url = FieldProperty(IRESTCallerTask['base_url'])
     service = FieldProperty(IRESTCallerTask['service'])

@@ -23,11 +23,10 @@ from pyams_form.field import Fields
 from pyams_form.interfaces.form import IAJAXFormRenderer
 from pyams_layer.interfaces import IPyAMSLayer
 from pyams_scheduler.interfaces import IScheduler, MANAGE_SCHEDULER_PERMISSION
-from pyams_scheduler.interfaces.folder import ITaskContainer, ITaskFolder
+from pyams_scheduler.interfaces.folder import ITaskContainer, ITaskFolder, TASK_FOLDER_ICON_CLASS
 from pyams_scheduler.interfaces.task import ITask
 from pyams_scheduler.interfaces.task.pipeline import IPipelineTask
-from pyams_scheduler.zmi import TaskContainerTable
-from pyams_scheduler.zmi.interfaces import ITaskContainerTable
+from pyams_scheduler.zmi.interfaces import ITaskContainerTable, ITaskContainerView
 from pyams_skin.interfaces.viewlet import IBreadcrumbItem, IFormHeaderViewletManager
 from pyams_skin.viewlet.help import AlertMessage
 from pyams_skin.viewlet.menu import MenuDivider, MenuItem
@@ -37,7 +36,7 @@ from pyams_utils.intids import get_object_uid
 from pyams_utils.traversing import get_parent
 from pyams_viewlet.viewlet import viewlet_config
 from pyams_zmi.form import AdminModalAddForm, AdminModalEditForm
-from pyams_zmi.helper.event import get_json_table_row_add_callback, get_json_table_row_refresh_callback
+from pyams_zmi.helper.event import get_json_table_row_add_event, get_json_table_row_refresh_event
 from pyams_zmi.interfaces import IAdminLayer, IObjectHint, IObjectLabel, IPageTitle, TITLE_SPAN, TITLE_SPAN_BREAK
 from pyams_zmi.interfaces.form import IFormTitle
 from pyams_zmi.interfaces.table import ITableElementEditor
@@ -52,13 +51,15 @@ from pyams_scheduler import _
 
 
 @viewlet_config(name='add-folder.menu',
-                context=ITaskContainer, layer=IAdminLayer, view=ITaskContainerTable,
+                context=ITaskContainer, layer=IAdminLayer, view=ITaskContainerView,
                 manager=IContextAddingsViewletManager, weight=1,
                 permission=MANAGE_SCHEDULER_PERMISSION)
 class TaskFolderAddMenu(MenuItem):
     """Task folder add menu"""
 
     label = _("Add folder...")
+    icon_class = TASK_FOLDER_ICON_CLASS
+
     href = 'add-folder.html'
     modal_target = True
     
@@ -106,15 +107,15 @@ class TaskFolderAddFormAJAXRenderer(ContextRequestViewAdapter):
         if not changes:
             return None
         return {
-            'callbacks': [
-                get_json_table_row_add_callback(self.context, self.request,
-                                                TaskContainerTable, changes)
+            '@myams.events': [
+                get_json_table_row_add_event(self.context, self.request,
+                                             ITaskContainerTable, changes)
             ]
         }
 
 
 @viewlet_config(name='add-folder.divider',
-                context=ITaskContainer, layer=IAdminLayer, view=ITaskContainerTable,
+                context=ITaskContainer, layer=IAdminLayer, view=ITaskContainerView,
                 manager=IContextAddingsViewletManager, weight=2,
                 permission=MANAGE_SCHEDULER_PERMISSION)
 class TaskFolderAddMenuDivider(MenuDivider):
@@ -198,9 +199,9 @@ class TaskFolderPropertiesEditFormAJAXRenderer(ContextRequestViewAdapter):
             return None
         container = get_parent(self.context, ITaskContainer, allow_context=False)
         return {
-            'callbacks': [
-                get_json_table_row_refresh_callback(container, self.request,
-                                                    TaskContainerTable, self.context)
+            '@myams.events': [
+                get_json_table_row_refresh_event(container, self.request,
+                                                 ITaskContainerTable, self.context)
             ]
         }
 
@@ -249,8 +250,8 @@ class TaskFolderCloneFormAJAXRenderer(ContextRequestViewAdapter):
             return None
         container = get_parent(self.context, ITaskContainer, allow_context=False)
         return {
-            'callbacks': [
-                get_json_table_row_add_callback(container, self.request,
-                                                TaskContainerTable, changes)
+            '@myams.events': [
+                get_json_table_row_add_event(container, self.request,
+                                             ITaskContainerTable, changes)
             ]
         }

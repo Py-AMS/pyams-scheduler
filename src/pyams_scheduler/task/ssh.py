@@ -27,7 +27,7 @@ from persistent import Persistent
 from zope.schema.fieldproperty import FieldProperty
 
 from pyams_scheduler.interfaces.task import TASK_STATUS_FAIL, TASK_STATUS_OK
-from pyams_scheduler.interfaces.task.ssh import ISSHCallerTask, ISSHConnectionInfo
+from pyams_scheduler.interfaces.task.ssh import ISSHCallerTask, ISSHConnectionInfo, SSH_TASK_ICON_CLASS
 from pyams_scheduler.task import Task
 from pyams_security.interfaces.names import UNCHANGED_PASSWORD
 from pyams_utils.factory import factory_config
@@ -100,7 +100,7 @@ class SSHCallerTask(Task):
     """SSH command caller task"""
 
     label = _("Command line")
-    icon_class = 'fas fa-terminal'
+    icon_class = SSH_TASK_ICON_CLASS
 
     connection = FieldProperty(ISSHCallerTask['connection'])
     cmdline = FieldProperty(ISSHCallerTask['cmdline'])

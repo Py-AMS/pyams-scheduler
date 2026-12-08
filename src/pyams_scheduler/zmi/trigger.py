@@ -17,6 +17,7 @@ This module defines views used for tasks triggers management.
 
 from zope.interface import Interface
 
+from myams_js.ui import FieldMapping, ui_config
 from pyams_form.ajax import ajax_form_config
 from pyams_form.button import Buttons, handler
 from pyams_form.field import Fields
@@ -29,18 +30,19 @@ from pyams_scheduler.interfaces.task import ICronTask, ICronTaskScheduling, IDat
 from pyams_scheduler.interfaces.task.pipeline import IPipelineTask
 from pyams_scheduler.interfaces.task.report import IReport
 from pyams_scheduler.task.zmi import TaskBaseFormMixin
-from pyams_scheduler.zmi import TaskContainerTable
-from pyams_skin.interfaces.viewlet import IHelpViewletManager
+from pyams_scheduler.zmi import ITaskContainerTable, TaskContainerTable
+from pyams_skin.interfaces.viewlet import IFormHeaderViewletManager, IHelpViewletManager
 from pyams_skin.schema.button import SubmitButton
 from pyams_skin.viewlet.help import AlertMessage
 from pyams_table.interfaces import IColumn
 from pyams_utils.adapter import ContextRequestViewAdapter, adapter_config
+from pyams_utils.dict import camel_dict
 from pyams_utils.factory import create_object
 from pyams_utils.text import text_to_html
 from pyams_utils.traversing import get_parent
 from pyams_viewlet.viewlet import EmptyViewlet, viewlet_config
 from pyams_zmi.form import AdminModalEditForm, FormGroupChecker
-from pyams_zmi.helper.event import get_json_table_row_refresh_callback
+from pyams_zmi.helper.event import get_json_table_row_refresh_event
 from pyams_zmi.interfaces import IAdminLayer
 from pyams_zmi.interfaces.form import IModalEditFormButtons
 from pyams_zmi.table import ActionColumn
@@ -61,7 +63,7 @@ class SchedulerTaskRunColumn(ActionColumn):
     """Scheduler task run column"""
 
     href = 'run.html'
-    icon_class = 'far fa-play-circle'
+    icon_class = 'far fa-play'
     hint = _("Run task")
 
     checker = ITask.providedBy
@@ -97,7 +99,7 @@ class TaskRunEditForm(TaskBaseFormMixin, AdminModalEditForm):
         super().update_actions()
         debug = self.actions.get('debug')
         if debug is not None:
-            debug.add_class('btn-info mr-auto')
+            debug.add_class('btn-info me-auto')
 
     @handler(ITaskRunButtons['debug'])
     def handle_debug(self, action):
@@ -129,16 +131,26 @@ class TaskRunFormDebugActionRenderer(ContextRequestViewAdapter):
         """AJAX form renderer"""
         if not changes:
             return None
-        return {
+        return camel_dict({
             'status': 'success',
-            'message': self.request.localizer.translate(_("Task has been executed!")),
-            'content': {
-                'target': f'#{self.view.id}-debug-target',
-                'html': text_to_html(self.view.finished_state.get('changes', '-- NO OUTPUT --'),
-                                     'markdown')
-            },
-            'closeForm': False
-        }
+            'keep_modal_open': True,
+            '@myams.message': self.request.localizer.translate(_("Task has been executed!")),
+            '@myams.events': [
+                {
+                    'type': 'content:reload',
+                    'payload': {
+                        'target_id': f'{self.view.id}-debug-target',
+                        'content': [{
+                            'component': 'ui.html',
+                            'props': {
+                                'html': text_to_html(self.view.finished_state.get('changes', '-- NO OUTPUT --'),
+                                                     'markdown')
+                            }
+                        }]
+                    }
+                }
+            ]
+        })
 
 
 @adapter_config(name='run',
@@ -153,10 +165,9 @@ class TaskRunFormRunActionRenderer(ContextRequestViewAdapter):
             return None
         return {
             'status': 'success',
-            'message': self.request.localizer.translate(_("The task has been planned for "
-                                                          "immediate execution...<br />"
-                                                          "Check task history to get execution "
-                                                          "report."))
+            '@myams.message': self.request.localizer.translate(
+                    _("The task has been planned for immediate execution...<br />"
+                      "Check task history to get execution report."))
         }
 
 
@@ -174,13 +185,18 @@ class TaskRunFormHelp(AlertMessage):
                  "including when the task is disabled!")
 
 
+@ui_config(component='ui.content-container',
+           mappings={
+               'request': FieldMapping('props.id',
+                                       lambda attr, ctx, req: f'{ctx.view.id}-debug-target'),
+           })
 @viewlet_config(name='task-debug.target',
                 context=ITask, layer=IAdminLayer, view=TaskRunEditForm,
                 manager=IHelpViewletManager, weight=20)
 class TaskRunFormDebugTarget(EmptyViewlet):
     """Task run form debug target"""
 
-    def render(self):
+    def render(self, template_name=''):
         """Viewlet renderer"""
         return f'<div id="{self.view.id}-debug-target" ' \
                f' class="alert alert-secondary border-secondary overflow-auto ' \
@@ -238,9 +254,9 @@ class TaskEditFormAJAXRenderer(ContextRequestViewAdapter):
             return None
         container = get_parent(self.context, ITaskContainer)
         return {
-            'callbacks': [
-                get_json_table_row_refresh_callback(container, self.request,
-                                                    TaskContainerTable, self.context)
+            '@myams.events': [
+                get_json_table_row_refresh_event(container, self.request,
+                                                 ITaskContainerTable, self.context)
             ]
         }
 

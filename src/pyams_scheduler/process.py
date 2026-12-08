@@ -26,9 +26,10 @@ from pyramid.config import Configurator
 from pyramid.threadlocal import manager
 from zope.interface import implementer
 
-from pyams_scheduler.interfaces import ISchedulerProcess, ITask, SCHEDULER_NAME
+from pyams_scheduler.interfaces import IScheduler, ISchedulerProcess, ITask, SCHEDULER_NAME
 from pyams_scheduler.trigger import ImmediateTaskTrigger
 from pyams_site.interfaces import PYAMS_APPLICATION_DEFAULT_NAME, PYAMS_APPLICATION_SETTINGS_KEY
+from pyams_utils.traversing import get_parent
 from pyams_utils.zodb import ZODBConnection
 from pyams_zmq.handler import ZMQMessageHandler
 from pyams_zmq.process import ZMQProcess
@@ -46,7 +47,7 @@ class BaseTaskThread(Thread):
         Thread.__init__(self)
         self.process = process
         if ITask.providedBy(settings):
-            scheduler = settings.__parent__
+            scheduler = get_parent(settings, IScheduler)
             self.settings = {
                 'zodb_name': scheduler.zodb_name,
                 'task_name': settings.internal_id,

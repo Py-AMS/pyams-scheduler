@@ -18,12 +18,12 @@ from pyams_layer.interfaces import IPyAMSLayer
 from pyams_pagelet.pagelet import pagelet_config
 from pyams_scheduler.interfaces import ITask, MANAGE_TASKS_PERMISSION
 from pyams_scheduler.interfaces.folder import ITaskContainer
-from pyams_scheduler.interfaces.task.pipeline import IPipelineInput, IPipelineTask
+from pyams_scheduler.interfaces.task.pipeline import IPipelineInput, IPipelineTask, PIPELINE_TASK_ICON_CLASS
 from pyams_scheduler.task.pipeline import PipelineTask
 from pyams_scheduler.task.zmi import BaseTaskAddForm, BaseTaskEditForm
 from pyams_scheduler.task.zmi.interfaces import ITaskInnerEditForm
-from pyams_scheduler.zmi import ITaskContainerTable, TaskContainerTable, TaskContainerView
-from pyams_scheduler.zmi.interfaces import IPipelineTaskContainerTable
+from pyams_scheduler.zmi import TaskContainerTable, TaskContainerView
+from pyams_scheduler.zmi.interfaces import IPipelineTaskContainerTable, ITaskContainerTable, ITaskContainerView
 from pyams_security.interfaces.base import VIEW_SYSTEM_PERMISSION
 from pyams_skin.viewlet.menu import MenuDivider, MenuItem
 from pyams_table.interfaces import IColumn
@@ -33,7 +33,7 @@ from pyams_viewlet.viewlet import viewlet_config
 from pyams_zmi.form import FormGroupSwitcher
 from pyams_zmi.interfaces import IAdminLayer
 from pyams_zmi.interfaces.viewlet import IContextAddingsViewletManager
-from pyams_zmi.table import ReorderColumn, get_ordered_data_attributes
+from pyams_zmi.table import ReorderColumn, get_order_param, get_ordered_data_attributes
 
 __docformat__ = 'restructuredtext'
 
@@ -41,7 +41,7 @@ from pyams_scheduler import _
 
 
 @viewlet_config(name='add-pipeline-task.divider',
-                context=ITaskContainer, layer=IAdminLayer, view=TaskContainerTable,
+                context=ITaskContainer, layer=IAdminLayer, view=ITaskContainerView,
                 manager=IContextAddingsViewletManager, weight=899,
                 permission=MANAGE_TASKS_PERMISSION)
 class PipelineTaskAddMenuDivider(MenuDivider):
@@ -54,13 +54,15 @@ class PipelineTaskAddMenuDivider(MenuDivider):
 
 
 @viewlet_config(name='add-pipeline-task.menu',
-                context=ITaskContainer, layer=IAdminLayer, view=TaskContainerTable,
+                context=ITaskContainer, layer=IAdminLayer, view=ITaskContainerView,
                 manager=IContextAddingsViewletManager, weight=900,
                 permission=MANAGE_TASKS_PERMISSION)
 class PipelineTaskAddMenu(MenuItem):
     """Pipeline task add menu"""
     
     label = _("Add pipeline task...")
+    icon_class = PIPELINE_TASK_ICON_CLASS
+
     href = 'add-pipeline-task.html'
     modal_target = True
     
@@ -123,15 +125,14 @@ class PipelineTaskReorderColumn(ReorderColumn):
     
 @view_config(name='reorder.json',
              context=IPipelineTask, request_type=IPyAMSLayer,
-             renderer='json', xhr=True,
-             permission=MANAGE_TASKS_PERMISSION)
+             permission=MANAGE_TASKS_PERMISSION,
+             renderer='json')
 def reorder_pipeline_tasks(request):
     """Reorder pipeline tasks"""
-    order = request.params.get('order').split(';')
+    order = get_order_param(request)
     request.context.updateOrder(order)
     return {
-        'status': 'success',
-        'closeForm': False
+        'status': 'success'
     }
 
 
@@ -144,21 +145,20 @@ def reorder_pipeline_tasks(request):
                 provides=IGroup)
 class TaskPipelineInputSubForm(FormGroupSwitcher):
     """Task pipeline input sub form"""
-    
+
     def __new__(cls, context, request, view):
         if not IPipelineTask.providedBy(context.__parent__):
             return None
         return FormGroupSwitcher.__new__(cls)
-    
+
     legend = _("Pipeline input")
     fields = Fields(IPipelineInput)
-    
+
     weight = 10
-    
-    
+
+
 @adapter_config(required=(ITask, IAdminLayer, TaskPipelineInputSubForm),
                 provides=IFormContent)
 def task_pipeline_input_form_content(context, request, view):
     """Pipeline task input form content"""
     return IPipelineInput(context)
-    

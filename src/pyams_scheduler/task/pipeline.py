@@ -25,7 +25,7 @@ from pyams_scheduler.folder import BaseTaskContainerMixin
 from pyams_scheduler.interfaces import AfterRunJobEvent, BeforeRunJobEvent, ITask, SCHEDULER_NAME
 from pyams_scheduler.interfaces.task import TASK_STATUS_EMPTY, TASK_STATUS_ERROR, TASK_STATUS_NONE, TASK_STATUS_OK
 from pyams_scheduler.interfaces.task.pipeline import IPipelineInput, IPipelineOutput, IPipelineTask, \
-    TASK_PIPELINE_INPUT_KEY
+    PIPELINE_TASK_ICON_CLASS, TASK_PIPELINE_INPUT_KEY
 from pyams_scheduler.interfaces.task.report import ITaskResultReportInfo
 from pyams_scheduler.task import BaseTaskMixin, LOGGER
 from pyams_site.interfaces import PYAMS_APPLICATION_DEFAULT_NAME, PYAMS_APPLICATION_SETTINGS_KEY
@@ -87,7 +87,7 @@ class PipelineTask(OrderedContainer, BaseTaskContainerMixin, BaseTaskMixin):
     """Pipeline task persistent class"""
     
     label = _("Pipeline task")
-    icon_class = 'fas fa-link'
+    icon_class = PIPELINE_TASK_ICON_CLASS
 
     def __init__(self):
         OrderedContainer.__init__(self)

@@ -37,9 +37,10 @@ from zope.location import locate
 from zope.schema.fieldproperty import FieldProperty
 
 try:
-    from pyams_chat.message import ChatMessage
+    from pyams_chat.interfaces import IChatActionPayload, IChatMessage, IChatMessageHandler, \
+            IChatMessagePayload, IChatNotificationPayload
 except ImportError:
-    ChatMessage = None
+    IChatMessage = None
 
 from pyams_file.property import FileProperty
 from pyams_scheduler.interfaces import AfterRunJobEvent, BeforeRunJobEvent, IScheduler, \
@@ -153,6 +154,7 @@ class BaseTaskMixin:
     _internal_id = None
 
     is_zodb_task = False
+    max_transaction_attempts = 1
 
     def __init__(self):
         history = self.history = TaskHistoryContainer()
@@ -264,6 +266,8 @@ class BaseTaskMixin:
 
     def is_runnable(self):
         """Task runnable state getter"""
+        if not self.schedule_mode:
+            return False
         mode = queryUtility(ITaskSchedulingMode, self.schedule_mode)
         if mode is None:
             return False
@@ -334,7 +338,7 @@ class BaseTaskMixin:
         result = None
         position = report.tell()
         tm = ITransactionManager(self)  # pylint: disable=invalid-name
-        for index, attempt in enumerate(tm.attempts()):
+        for index, attempt in enumerate(tm.attempts(number=self.max_transaction_attempts)):
             with attempt as t:  # pylint: disable=invalid-name
                 message = None
                 report.seek(position)
@@ -408,7 +412,7 @@ class BaseTaskMixin:
             report.writeln(f'Task duration: '
                            f'{get_duration(start_date, end_date, request=request)}', suffix='\n')
             position = report.tell()
-            for attempt in tm.attempts():
+            for attempt in tm.attempts(number=self.max_transaction_attempts):
                 with attempt as t:  # pylint: disable=invalid-name
                     report.seek(position)
                     report.truncate()
@@ -456,24 +460,37 @@ class BaseTaskMixin:
 
     def get_chat_message(self, request, scheduler, status, message, history_item):
         """Chat message getter"""
-        if (not message) or (ChatMessage is None) or not scheduler.notified_host:
+        if (not message) or (IChatMessage is None) or not scheduler.notified_host:
             return None
         if isinstance(message, (list, tuple)):
             message = message[0]
         translate = request.localizer.translate
-        path = tuple(filter(bool, self.get_path_elements()))
-        return ChatMessage(request=request,
-                           host=scheduler.notified_host,
-                           action='notify',
-                           category='scheduler.run',
-                           status=TASK_STATUS_CLASS.get(status, 'info'),
-                           source=INTERNAL_USER_ID,
-                           title=translate(_("Task execution")),
-                           message=message,
-                           url='/'.join(('', '++etc++site') + path +
-                                        ('++history++', history_item.__name__, 'history.html')) if path else None,
-                           modal=True,
-                           task=self)
+        payload = create_object(
+                IChatNotificationPayload,
+                title=translate(_("Task execution")),
+                message=message,
+                timestamp=datetime.now(timezone.utc).isoformat(),
+                status=TASK_STATUS_CLASS.get(status, 'info'))
+        if history_item is not None:
+            path = tuple(filter(bool, self.get_path_elements()))
+            if path:
+                payload.action = create_object(
+                        IChatActionPayload,
+                        type='modal',
+                        target='/'.join(('', '++etc++site') +
+                                        path +
+                                        ('++history++', history_item.__name__, 'history.html')))
+        return create_object(
+                IChatMessage,
+                request=request,
+                host=scheduler.notified_host,
+                category='scheduler.run',
+                source=INTERNAL_USER_ID,
+                payload=create_object(
+                        IChatMessagePayload,
+                        type='notifications:new',
+                        payload=payload),
+                task=self)
 
     @staticmethod
     def _log_report(report, message, add_timestamp=True, level=logging.INFO):
@@ -563,13 +580,13 @@ class BaseTaskMixin:
 
 class Task(BaseTaskMixin, Persistent, Contained):
     """Task persistent class"""
-    
+
 
 @adapter_config(required=ITask,
                 provides=IObjectLabel)
 def task_label(context):
     """Task label getter"""
-    return context.name
+    return context.name or context.__name__
 
 
 @subscriber(IObjectAddedEvent, context_selector=ITask)
@@ -637,9 +654,7 @@ class TaskPermissionChecker(ContextAdapter):
     edit_permission = MANAGE_TASKS_PERMISSION
 
 
-if ChatMessage is not None:
-
-    from pyams_chat.interfaces import IChatMessage, IChatMessageHandler
+if IChatMessage is not None:
 
     @adapter_config(name='scheduler.run',
                     required=IChatMessage,
@@ -647,8 +662,8 @@ if ChatMessage is not None:
     class SchedulerTaskRunMessageHandler(ContextAdapter):
         """Scheduler task run message handler"""
 
-        def get_target(self):
-            """Chat message targets getter"""
+        def get_recipients(self):
+            """Chat message recipients getter"""
             principals = {ADMIN_USER_ID}
             root = self.context.request.root
             protection = IProtectedObject(root, None)

@@ -30,11 +30,11 @@ from pyams_layer.interfaces import IFormLayer, IPyAMSLayer
 from pyams_scheduler.interfaces import MANAGE_TASKS_PERMISSION
 from pyams_scheduler.interfaces.folder import ITaskContainer
 from pyams_scheduler.interfaces.task.ssh import ISSHCallTaskInfo, ISSHCallerTask, \
-    ISSHConnectionInfo
+    ISSHConnectionInfo, SSH_TASK_ICON_CLASS
 from pyams_scheduler.task.ssh import SSHCallerTask, SSHConnectionInfo
 from pyams_scheduler.task.zmi import BaseTaskAddForm, BaseTaskEditForm
 from pyams_scheduler.task.zmi.interfaces import ITaskInnerEditForm
-from pyams_scheduler.zmi import TaskContainerTable
+from pyams_scheduler.zmi import ITaskContainerView
 from pyams_skin.viewlet.menu import MenuItem
 from pyams_utils.adapter import adapter_config
 from pyams_utils.factory import get_interface_name
@@ -96,13 +96,15 @@ class SSHTaskFormInfo(GroupManager):
 #
 
 @viewlet_config(name='add-ssh-task.menu',
-                context=ITaskContainer, layer=IAdminLayer, view=TaskContainerTable,
+                context=ITaskContainer, layer=IAdminLayer, view=ITaskContainerView,
                 manager=IContextAddingsViewletManager, weight=10,
                 permission=MANAGE_TASKS_PERMISSION)
 class SSHTaskAddMenu(MenuItem):
     """SSH task add menu"""
 
     label = _("Add local/remote command launcher...")
+    icon_class = SSH_TASK_ICON_CLASS
+
     href = 'add-ssh-task.html'
     modal_target = True
 

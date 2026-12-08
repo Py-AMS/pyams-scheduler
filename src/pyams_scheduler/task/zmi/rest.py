@@ -28,11 +28,11 @@ from pyams_form.subform import InnerAddForm, InnerEditForm
 from pyams_layer.interfaces import IPyAMSLayer
 from pyams_scheduler.interfaces import MANAGE_TASKS_PERMISSION
 from pyams_scheduler.interfaces.folder import ITaskContainer
-from pyams_scheduler.interfaces.task.rest import IRESTCallerTask, IRESTCallerTaskInfo
+from pyams_scheduler.interfaces.task.rest import IRESTCallerTask, IRESTCallerTaskInfo, REST_TASK_ICON_CLASS
 from pyams_scheduler.task.rest import RESTCallerTask
 from pyams_scheduler.task.zmi import BaseTaskAddForm, BaseTaskEditForm
 from pyams_scheduler.task.zmi.interfaces import ITaskInnerEditForm
-from pyams_scheduler.zmi import TaskContainerTable
+from pyams_scheduler.zmi.interfaces import ITaskContainerView
 from pyams_skin.interfaces.viewlet import IHelpViewletManager
 from pyams_skin.viewlet.help import AlertMessage
 from pyams_skin.viewlet.menu import MenuItem
@@ -215,13 +215,15 @@ def extract_api_key_info(event):
 #
 
 @viewlet_config(name='add-rest-task.menu',
-                context=ITaskContainer, layer=IAdminLayer, view=TaskContainerTable,
+                context=ITaskContainer, layer=IAdminLayer, view=ITaskContainerView,
                 manager=IContextAddingsViewletManager, weight=30,
                 permission=MANAGE_TASKS_PERMISSION)
 class RESTTaskAddMenu(MenuItem):
     """REST task add menu"""
 
     label = _("Add HTTP/REST API caller task...")
+    icon_class = REST_TASK_ICON_CLASS
+
     href = 'add-rest-task.html'
     modal_target = True
 

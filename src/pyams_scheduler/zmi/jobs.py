@@ -109,7 +109,7 @@ class SchedulerJobsTriggerColumn(JobsColumn):
     weight = 30
 
 
-@adapter_config(name='next_run',
+@adapter_config(name='next-run',
                 required=(IScheduler, IAdminLayer, SchedulerJobsTable),
                 provides=IColumn)
 @implementer(IColumnSortData)

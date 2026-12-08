@@ -19,6 +19,7 @@ synchronization tasks.
 from zope.component import getAdapters
 from zope.interface import Interface, implementer, implementer_only
 
+from myams_js.interfaces import IUIConfiguration
 from pyams_form.ajax import ajax_form_config
 from pyams_form.browser.widget import HTMLFormElement
 from pyams_form.converter import BaseDataConverter
@@ -33,19 +34,21 @@ from pyams_layer.interfaces import IFormLayer, IPyAMSLayer
 from pyams_scheduler.interfaces import MANAGE_TASKS_PERMISSION
 from pyams_scheduler.interfaces.folder import ITaskContainer
 from pyams_scheduler.interfaces.task.sync import IDirectoryHandler, IDirectoryHandlerHostField, \
-    IDirectoryInfo, IDirectorySyncTask, IDirectorySyncTaskInfo
+    IDirectoryInfo, IDirectorySyncTask, IDirectorySyncTaskInfo, SYNC_TASK_ICON_CLASS
 from pyams_scheduler.task.sync import DirectoryInfo, DirectorySyncTask
 from pyams_scheduler.task.zmi import BaseTaskAddForm, BaseTaskEditForm
 from pyams_scheduler.task.zmi.interfaces import ITaskInnerEditForm
-from pyams_scheduler.zmi import TaskContainerTable
+from pyams_scheduler.zmi import ITaskContainerView
 from pyams_scheduler.zmi.interfaces import IDirectoryHandlerHostWidget
 from pyams_skin.viewlet.menu import MenuItem
 from pyams_utils.adapter import adapter_config
+from pyams_utils.dict import merge_dict
 from pyams_utils.factory import get_interface_name
 from pyams_utils.interfaces.form import NO_VALUE
 from pyams_viewlet.viewlet import viewlet_config
 from pyams_zmi.interfaces import IAdminLayer
 from pyams_zmi.interfaces.viewlet import IContextAddingsViewletManager
+from pyams_zmi.ui.widget import BaseWidgetUIConfiguration
 
 __docformat__ = 'restructuredtext'
 
@@ -86,11 +89,11 @@ class DirectoryHandlerHostWidget(HTMLFormElement, Widget):
         return self.value or (None, None)
 
     def extract(self, default=NO_VALUE):
-        params = self.request.params
-        marker = params.get(f'{self.name}-empty-marker', default)
+        request = self.request
+        marker = request.get_param(f'{self.name}-empty-marker', default)
         if marker is not default:
-            protocol = params.get(f'{self.name}-protocol')
-            hostname = params.get(f'{self.name}-hostname')
+            protocol = request.get_param(f'{self.name}-protocol')
+            hostname = request.get_param(f'{self.name}-hostname')
             return (protocol, hostname) if protocol else default
         return default
 
@@ -106,6 +109,30 @@ class DirectoryHandlerHostWidget(HTMLFormElement, Widget):
 def DirectoryHandlerHostFieldWidget(field, request):  # pylint: disable=invalid-name
     """Directory handler host widget factory"""
     return FieldWidget(field, DirectoryHandlerHostWidget(request))
+
+
+@adapter_config(required=(IDirectoryHandlerHostWidget, IAdminLayer),
+                provides=IUIConfiguration)
+class DirectoryHandlerHostWidgetUIConfiguration(BaseWidgetUIConfiguration):
+    """Directory handler host widget UI configuration"""
+
+    widget_type = 'form.directory-handler'
+
+    def to_ui_config(self, **kwargs):
+        widget = self.context
+        protocol, hostname = widget.value or (None, None)
+        result = super().to_ui_config(**kwargs)
+        result['default_value'] = {
+            'protocol': protocol,
+            'hostname': hostname
+        }
+        merge_dict({
+            'protocols': [
+                { 'value': protocol }
+                for protocol in widget.protocols
+            ]
+        }, result['props'])
+        return result
 
 
 #
@@ -130,13 +157,15 @@ class DirectorySyncTaskFormInfo(GroupManager):
 #
 
 @viewlet_config(name='add-sync-task.menu',
-                context=ITaskContainer, layer=IAdminLayer, view=TaskContainerTable,
+                context=ITaskContainer, layer=IAdminLayer, view=ITaskContainerView,
                 manager=IContextAddingsViewletManager, weight=20,
                 permission=MANAGE_TASKS_PERMISSION)
 class DirectorySyncTaskAddMenu(MenuItem):
     """Directory synchronization task add menu"""
 
     label = _("Add directory synchronization...")
+    icon_class = SYNC_TASK_ICON_CLASS
+
     href = 'add-sync-task.html'
     modal_target = True
 

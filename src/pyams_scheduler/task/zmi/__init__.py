@@ -35,12 +35,12 @@ from pyams_utils.intids import get_object_uid
 from pyams_utils.registry import query_utility
 from pyams_utils.traversing import get_parent
 from pyams_zmi.form import AdminModalAddForm, AdminModalEditForm
-from pyams_zmi.helper.event import get_json_table_row_add_callback, \
-    get_json_table_row_refresh_callback
+from pyams_zmi.helper.event import get_json_table_row_add_event, get_json_table_row_refresh_event
 from pyams_zmi.interfaces import IAdminLayer, IObjectHint, IObjectLabel, TITLE_SPAN_BREAK
 from pyams_zmi.interfaces.form import IFormTitle
 from pyams_zmi.interfaces.table import ITableElementEditor
 from pyams_zmi.table import TableElementEditor
+from pyams_zmi.ui.action import get_json_navigation_event
 from pyams_zmi.utils import get_object_label
 
 __docformat__ = 'restructuredtext'
@@ -118,8 +118,8 @@ class TaskAddFormAJAXRenderer(ContextRequestViewAdapter):
         if not changes:
             return None
         return {
-            'callbacks': [
-                get_json_table_row_add_callback(
+            '@myams.events': [
+                get_json_table_row_add_event(
                         self.context, self.request,
                         IPipelineTaskContainerTable if IPipelineTask.providedBy(self.context) else ITaskContainerTable,
                         changes)
@@ -235,8 +235,10 @@ class TaskEditFormAJAXRenderer(ContextRequestViewAdapter):
             return None
         container = get_parent(self.context, ITaskContainer, allow_context=False)
         return {
-            'callbacks': [
-                get_json_table_row_refresh_callback(
+            'status': 'success',
+            '@myams.message': self.request.localizer.translate(self.view.success_message),
+            '@myams.events': [
+                get_json_table_row_refresh_event(
                         container, self.request,
                         IPipelineTaskContainerTable if IPipelineTask.providedBy(container) else ITaskContainerTable,
                         self.context)
@@ -274,12 +276,8 @@ class TaskCloneFormAJAXRenderer(ContextRequestViewAdapter):
         """AJAX result renderer"""
         if not changes:
             return None
-        container = get_parent(self.context, ITaskContainer, allow_context=False)
         return {
-            'callbacks': [
-                get_json_table_row_add_callback(
-                        container, self.request,
-                        IPipelineTaskContainerTable if IPipelineTask.providedBy(container) else ITaskContainerTable,
-                        changes)
+            '@myams.events': [
+                get_json_navigation_event('content')
             ]
         }

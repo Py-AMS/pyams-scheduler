@@ -20,17 +20,15 @@ import io
 import socket
 import stat
 import sys
-import traceback
 from contextlib import contextmanager
 
 from persistent import Persistent
 from zope.component import queryAdapter
 from zope.schema.fieldproperty import FieldProperty
 
-from pyams_scheduler.interfaces.task import TASK_STATUS_EMPTY, TASK_STATUS_ERROR, \
-    TASK_STATUS_FAIL, TASK_STATUS_OK
+from pyams_scheduler.interfaces.task import TASK_STATUS_EMPTY, TASK_STATUS_FAIL, TASK_STATUS_OK
 from pyams_scheduler.interfaces.task.sync import DirectorySyncError, IDirectoryHandler, \
-    IDirectoryInfo, IDirectorySyncTask
+    IDirectoryInfo, IDirectorySyncTask, SYNC_TASK_ICON_CLASS
 from pyams_scheduler.task import Task
 from pyams_security.interfaces.names import UNCHANGED_PASSWORD
 from pyams_utils.factory import factory_config
@@ -98,7 +96,7 @@ class DirectorySyncTask(Task):
     """Directory synchronization task"""
 
     label = _("Directory synchronization")
-    icon_class = 'fas fa-sync-alt'
+    icon_class = SYNC_TASK_ICON_CLASS
 
     source = FieldProperty(IDirectorySyncTask['source'])
     filter = FieldProperty(IDirectorySyncTask['filter'])
