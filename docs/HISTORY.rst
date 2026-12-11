@@ -1,6 +1,12 @@
 Changelog
 =========
 
+3.1.0
+-----
+ - added "progress" module to provide a base class which can be used to handle long-running operations
+   with a progress indicator
+ - updated translations
+
 3.0.0
 -----
  - updated Python support for versions 3.9 to 3.15
