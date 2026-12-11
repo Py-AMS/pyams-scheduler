@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE 1.0\n"
-"POT-Creation-Date: 2025-07-16 17:10+0200\n"
+"POT-Creation-Date: 2026-12-11 16:46+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -55,33 +55,33 @@ msgstr "Cette tâche n'est pas configurée en mode \"date\" !"
 msgid "Task is not configured for loop-style scheduling!"
 msgstr "Cette tâche n'est pas configurée en mode \"boucle\" !"
 
-#: src/pyams_scheduler/zmi/folder.py:61
+#: src/pyams_scheduler/zmi/folder.py:60
 msgid "Add folder..."
 msgstr "Nouveau dossier..."
 
-#: src/pyams_scheduler/zmi/folder.py:77
+#: src/pyams_scheduler/zmi/folder.py:78
 msgid "New folder"
 msgstr "Nouveau dossier"
 
-#: src/pyams_scheduler/zmi/folder.py:78
+#: src/pyams_scheduler/zmi/folder.py:79
 msgid "New folder properties"
 msgstr "Propriétés du nouveau dossier"
 
-#: src/pyams_scheduler/zmi/folder.py:134
+#: src/pyams_scheduler/zmi/folder.py:135
 msgid "Task folder"
 msgstr "Dossier"
 
-#: src/pyams_scheduler/zmi/folder.py:186
-#: src/pyams_scheduler/interfaces/folder.py:43
+#: src/pyams_scheduler/zmi/folder.py:187
+#: src/pyams_scheduler/interfaces/folder.py:46
 msgid "Folder name"
 msgstr "Nom du dossier"
 
-#: src/pyams_scheduler/zmi/folder.py:214
-#: src/pyams_scheduler/zmi/__init__.py:226
+#: src/pyams_scheduler/zmi/folder.py:215
+#: src/pyams_scheduler/zmi/__init__.py:367
 msgid "Clone folder"
 msgstr "Dupliquer le dossier"
 
-#: src/pyams_scheduler/zmi/folder.py:237
+#: src/pyams_scheduler/zmi/folder.py:238
 msgid ""
 "WARNING: this will duplicate the folder and all it's content, including "
 "tasks and inner folders; copied tasks will be automatically disabled"
@@ -90,53 +90,85 @@ msgstr ""
 "tâches et les sous-dossiers.\n"
 "Les tâches dupliquées seront automatiquement désactivées."
 
-#: src/pyams_scheduler/zmi/scheduler.py:89
+#: src/pyams_scheduler/zmi/scheduler.py:100
 msgid "Configuration"
 msgstr "Configuration"
 
-#: src/pyams_scheduler/zmi/scheduler.py:100
+#: src/pyams_scheduler/zmi/scheduler.py:111
 msgid "Scheduler configuration"
 msgstr "Paramètres de configuration"
 
-#: src/pyams_scheduler/zmi/__init__.py:89
+#: src/pyams_scheduler/zmi/__init__.py:117
 msgid "Tasks definition"
 msgstr "Définition des tâches"
 
-#: src/pyams_scheduler/zmi/__init__.py:173
+#: src/pyams_scheduler/zmi/__init__.py:258
 msgid "Enabled task"
 msgstr "Tâche activée"
 
-#: src/pyams_scheduler/zmi/__init__.py:174
+#: src/pyams_scheduler/zmi/__init__.py:259
 msgid "Disabled task"
 msgstr "Tâche désactivée"
 
-#: src/pyams_scheduler/zmi/__init__.py:209
+#: src/pyams_scheduler/zmi/__init__.py:350
 msgid "Task ID"
 msgstr "ID de la tâche"
 
-#: src/pyams_scheduler/zmi/__init__.py:216
+#: src/pyams_scheduler/zmi/__init__.py:357
 #, python-format
 msgid "({} elements)"
 msgstr "({} éléments)"
 
-#: src/pyams_scheduler/zmi/__init__.py:227
-#: src/pyams_scheduler/task/zmi/__init__.py:257
+#: src/pyams_scheduler/zmi/__init__.py:368
+#: src/pyams_scheduler/task/zmi/__init__.py:259
 msgid "Clone task"
 msgstr "Dupliquer la tâche"
 
-#: src/pyams_scheduler/zmi/__init__.py:262
+#: src/pyams_scheduler/zmi/__init__.py:438
 msgid "Scheduler tasks"
 msgstr "Tâches planifiées"
 
-#: src/pyams_scheduler/zmi/__init__.py:264
+#: src/pyams_scheduler/zmi/__init__.py:440
 msgid "List of scheduler tasks"
 msgstr "Définition des tâches"
+
+#: src/pyams_scheduler/zmi/__init__.py:524
+msgid "Missing node ID parameter"
+msgstr "ID de nœud manquant"
+
+#: src/pyams_scheduler/zmi/__init__.py:530
+msgid "Invalid node ID parameter"
+msgstr "ID de nœud invalide"
+
+#: src/pyams_scheduler/zmi/__init__.py:536
+msgid "This node is not a child of the current context"
+msgstr "Ce nœud n'est pas un descendant du contexte courant"
+
+#: src/pyams_scheduler/zmi/__init__.py:543
+msgid "Old parent is not a child of the current context"
+msgstr "L'ancien parent n'est pas un descendant du contexte courant"
+
+#: src/pyams_scheduler/zmi/__init__.py:548
+msgid "Old parent is not a parent of the current node"
+msgstr "L'ancien parent n'est pas un parent du nœud courant"
+
+#: src/pyams_scheduler/zmi/__init__.py:554
+msgid "New parent is not a site container"
+msgstr "Le nouveau parent n'est pas un conteneur"
+
+#: src/pyams_scheduler/zmi/__init__.py:560
+msgid "New parent is not a child of the current context"
+msgstr "Le nouveau parent n'est pas un descendant du contexte courant"
+
+#: src/pyams_scheduler/zmi/__init__.py:565
+msgid "Can't reparent object to one of it's children"
+msgstr "Il n'est pas possible de repositionner un élément dans l'un de ses descendants"
 
 #: src/pyams_scheduler/zmi/jobs.py:51
 msgid "Scheduled jobs"
 msgstr "Jobs planifiés"
 
-#: src/pyams_scheduler/zmi/jobs.py:85 src/pyams_scheduler/zmi/history.py:122
+#: src/pyams_scheduler/zmi/jobs.py:85 src/pyams_scheduler/zmi/history.py:115
 #: src/pyams_scheduler/interfaces/task/__init__.py:275
 msgid "Task name"
 msgstr "Nom de la tâche"
@@ -153,78 +185,78 @@ msgstr "Déclencheur"
 msgid "Next run"
 msgstr "Prochaine exécution"
 
-#: src/pyams_scheduler/zmi/jobs.py:140
+#: src/pyams_scheduler/zmi/jobs.py:143
 msgid "Scheduler jobs"
 msgstr "Jobs planifiés"
 
-#: src/pyams_scheduler/zmi/jobs.py:142
+#: src/pyams_scheduler/zmi/jobs.py:145
 msgid "List of scheduler jobs"
 msgstr "Liste des jobs planifiés"
 
-#: src/pyams_scheduler/zmi/history.py:75
+#: src/pyams_scheduler/zmi/history.py:76
 msgid "Jobs history"
 msgstr "Historique"
 
-#: src/pyams_scheduler/zmi/history.py:137
+#: src/pyams_scheduler/zmi/history.py:130
 msgid "Run date"
 msgstr "Date d'exécution"
 
-#: src/pyams_scheduler/zmi/history.py:153
+#: src/pyams_scheduler/zmi/history.py:146
 msgid "Duration"
 msgstr "Durée d'exécution"
 
-#: src/pyams_scheduler/zmi/history.py:171
+#: src/pyams_scheduler/zmi/history.py:164
 msgid "Status"
 msgstr "Statut"
 
-#: src/pyams_scheduler/zmi/history.py:183
+#: src/pyams_scheduler/zmi/history.py:176
 msgid "Tasks execution history"
 msgstr "Historique des tâches exécutées"
 
-#: src/pyams_scheduler/zmi/history.py:186
+#: src/pyams_scheduler/zmi/history.py:179
 msgid "List of executed tasks"
 msgstr "Historique d'exécution des jobs"
 
-#: src/pyams_scheduler/zmi/history.py:201
+#: src/pyams_scheduler/zmi/history.py:194
 msgid "Rename folder"
 msgstr "Renommer le dossier"
 
-#: src/pyams_scheduler/zmi/history.py:206
-#: src/pyams_scheduler/zmi/history.py:293
+#: src/pyams_scheduler/zmi/history.py:199
+#: src/pyams_scheduler/zmi/history.py:286
 msgid "Task run history"
 msgstr "Historique"
 
-#: src/pyams_scheduler/zmi/history.py:226
+#: src/pyams_scheduler/zmi/history.py:219
 #: src/pyams_scheduler/task/zmi/__init__.py:196
 msgid "Task properties"
 msgstr "Propriétés de la tâche"
 
-#: src/pyams_scheduler/zmi/history.py:253
+#: src/pyams_scheduler/zmi/history.py:246
 msgid "List of executed jobs"
 msgstr "Historique de la tâche"
 
-#: src/pyams_scheduler/zmi/history.py:294
+#: src/pyams_scheduler/zmi/history.py:287
 msgid "Task execution log"
 msgstr "Trace d'exécution de la tâche"
 
-#: src/pyams_scheduler/zmi/trigger.py:65 src/pyams_scheduler/zmi/trigger.py:80
+#: src/pyams_scheduler/zmi/trigger.py:67 src/pyams_scheduler/zmi/trigger.py:82
 msgid "Run task"
 msgstr "Exécuter la tâche"
 
-#: src/pyams_scheduler/zmi/trigger.py:77
+#: src/pyams_scheduler/zmi/trigger.py:79
 msgid "Run in debug mode"
 msgstr "Lancer en mode debug"
 
-#: src/pyams_scheduler/zmi/trigger.py:89
+#: src/pyams_scheduler/zmi/trigger.py:91
 #: src/pyams_scheduler/task/__init__.py:470
 msgid "Task execution"
 msgstr "Tâche planifiée"
 
-#: src/pyams_scheduler/zmi/trigger.py:134
+#: src/pyams_scheduler/zmi/trigger.py:137
 msgid "Task has been executed!"
 msgstr "La tâche a été exécutée !"
 
-#: src/pyams_scheduler/zmi/trigger.py:156
+#: src/pyams_scheduler/zmi/trigger.py:169
 msgid ""
 "The task has been planned for immediate execution...<br />Check task history "
 "to get execution report."
@@ -232,7 +264,7 @@ msgstr ""
 "La tâche a été planifiée pour exécution immédiate...<br />Veuillez consulter "
 "l'historique pour voir son rapport d'exécution."
 
-#: src/pyams_scheduler/zmi/trigger.py:169
+#: src/pyams_scheduler/zmi/trigger.py:180
 msgid ""
 "You can run the task in normal mode or in debug mode.\n"
 "In debug mode, the task is started in current application thread, and you "
@@ -252,15 +284,15 @@ msgstr ""
 "ATTENTION : dans les deux cas, la tâche est exécutée quel que soit son mode "
 "de planification, y compris si elle est désactivée."
 
-#: src/pyams_scheduler/zmi/trigger.py:202
+#: src/pyams_scheduler/zmi/trigger.py:218
 msgid "Schedule task"
 msgstr "Planifier la tâche"
 
-#: src/pyams_scheduler/zmi/trigger.py:220
+#: src/pyams_scheduler/zmi/trigger.py:236
 msgid "Task schedule properties"
 msgstr "Paramètres de planification"
 
-#: src/pyams_scheduler/zmi/trigger.py:263
+#: src/pyams_scheduler/zmi/trigger.py:279
 msgid ""
 "You can enter values like in a \"classical\" crontab: you can set individual "
 "values, ranges (using a dash as separator), steps (using */x), or multiple "
@@ -287,11 +319,6 @@ msgstr ""
 "(par exemple, tous les jours de la semaine ou toutes les heures) ; ATTENTION "
 "si vous appliquez cette valeur dans la zone des secondes !!"
 
-#: src/pyams_scheduler/zmi/templates/directory-host-display.pt:8
-#: src/pyams_scheduler/zmi/templates/directory-host-input.pt:10
-msgid "--"
-msgstr "--"
-
 #: src/pyams_scheduler/interfaces/folder.py:29
 msgid "Folder sub-folders"
 msgstr "Sous-dossiers"
@@ -308,7 +335,7 @@ msgstr "Tâches"
 msgid "List of tasks assigned to this container"
 msgstr "Liste des tâches"
 
-#: src/pyams_scheduler/interfaces/folder.py:44
+#: src/pyams_scheduler/interfaces/folder.py:47
 msgid "Descriptive name given to this folder"
 msgstr "Nom donné au dossier"
 
@@ -365,21 +392,21 @@ msgstr ""
 "Si 'oui', un menu d'accès aux tâches planifiées sera ajouté depuis la page "
 "d'accueil de l'interface d'administration du site"
 
-#: src/pyams_scheduler/interfaces/__init__.py:154
+#: src/pyams_scheduler/interfaces/__init__.py:157
 #: src/pyams_scheduler/interfaces/task/__init__.py:318
 msgid "History"
 msgstr "Historique"
 
-#: src/pyams_scheduler/interfaces/__init__.py:155
+#: src/pyams_scheduler/interfaces/__init__.py:158
 #: src/pyams_scheduler/interfaces/task/__init__.py:319
 msgid "Task history"
 msgstr "Historique"
 
-#: src/pyams_scheduler/interfaces/__init__.py:163
+#: src/pyams_scheduler/interfaces/__init__.py:166
 msgid "Scheduler managers"
 msgstr "Administrateurs"
 
-#: src/pyams_scheduler/interfaces/__init__.py:164
+#: src/pyams_scheduler/interfaces/__init__.py:167
 msgid ""
 "Scheduler managers can handle all scheduler and tasks properties, including "
 "roles"
@@ -387,11 +414,11 @@ msgstr ""
 "Les administrateurs peuvent gérer toutes les propriétés des tâches et "
 "organiser les dossiers, ainsi qu'attribuer des rôles"
 
-#: src/pyams_scheduler/interfaces/__init__.py:169
+#: src/pyams_scheduler/interfaces/__init__.py:172
 msgid "Tasks manager"
 msgstr "Gestionnaires de tâches"
 
-#: src/pyams_scheduler/interfaces/__init__.py:170
+#: src/pyams_scheduler/interfaces/__init__.py:173
 msgid ""
 "Tasks managers can manage tasks properties and launch them; they can't "
 "manage scheduler or tasks roles"
@@ -399,39 +426,39 @@ msgstr ""
 "Les gestionnaires peuvent gérer les propriétés des tâches, mais ne peuvent "
 "pas gérer les dossiers ou attribuer des rôles"
 
-#: src/pyams_scheduler/interfaces/__init__.py:175
+#: src/pyams_scheduler/interfaces/__init__.py:178
 msgid "Guests"
 msgstr "Invités"
 
-#: src/pyams_scheduler/interfaces/__init__.py:176
+#: src/pyams_scheduler/interfaces/__init__.py:179
 msgid ""
 "Guests are only allowed to display tasks properties and execution history"
 msgstr ""
 "Les invités sont seulement autorisés à consulter l'historique d'exécution "
 "des tâches "
 
-#: src/pyams_scheduler/interfaces/task/rest.py:39
+#: src/pyams_scheduler/interfaces/task/rest.py:41
 msgid "Base target URI"
 msgstr "URI de base"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:40
+#: src/pyams_scheduler/interfaces/task/rest.py:42
 msgid "Base URI, including protocol and hostname of remote service"
 msgstr ""
 "URI de base, incluant uniquement le protocole et le nom d'hôte, du service"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:43
+#: src/pyams_scheduler/interfaces/task/rest.py:45
 msgid "REST service"
 msgstr "Requête HTTP"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:44
+#: src/pyams_scheduler/interfaces/task/rest.py:46
 msgid "Method and relative URL of REST service"
 msgstr "Méthode et URL relative du service HTTP"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:48
+#: src/pyams_scheduler/interfaces/task/rest.py:50
 msgid "HTTP headers"
 msgstr "En-têtes HTTP"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:49
+#: src/pyams_scheduler/interfaces/task/rest.py:51
 msgid ""
 "Custom HTTP headers required by this service; you can enter one header per "
 "line, using \"Header=Value\" syntax for each header"
@@ -439,11 +466,11 @@ msgstr ""
 "En-têtes HTTP spécifiques requis par ce service ; vous pouvez indiquer un en-"
 "tête par ligne, sous la forme \"En-tête=Valeur\""
 
-#: src/pyams_scheduler/interfaces/task/rest.py:54
+#: src/pyams_scheduler/interfaces/task/rest.py:56
 msgid "Service parameters"
 msgstr "Paramètres du service"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:55
+#: src/pyams_scheduler/interfaces/task/rest.py:57
 msgid ""
 "Enter service parameters, in JSON object format; you can include dynamic "
 "fragments into your JSON code using PyAMS text renderers rules (see "
@@ -456,29 +483,29 @@ msgstr ""
 "également intégrer des paramètres d'entrée sous la forme \"${{param:"
 "nom_du_parametre}}\""
 
-#: src/pyams_scheduler/interfaces/task/rest.py:60
+#: src/pyams_scheduler/interfaces/task/rest.py:62
 msgid "POST content type"
 msgstr "Type de contenu"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:61
+#: src/pyams_scheduler/interfaces/task/rest.py:63
 msgid "Content type used to send POST parameters"
 msgstr ""
 "Ce type de contenu sera utilisé pour l'envoi des paramètres dans les "
 "requêtes de type \"POST\""
 
-#: src/pyams_scheduler/interfaces/task/rest.py:66
+#: src/pyams_scheduler/interfaces/task/rest.py:68
 msgid "Verify SSL?"
 msgstr "Vérification SSL ?"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:67
+#: src/pyams_scheduler/interfaces/task/rest.py:69
 msgid "If 'no', SSL certificates will not be verified"
 msgstr "Si 'non', les certificats SSL ne seront pas vérifiés"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:71
+#: src/pyams_scheduler/interfaces/task/rest.py:73
 msgid "SSL CA certificates"
 msgstr "Fichier des CA"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:72
+#: src/pyams_scheduler/interfaces/task/rest.py:74
 msgid ""
 "If set, this is the path of the CA certificates file which will be used to "
 "verify certificates"
@@ -486,156 +513,156 @@ msgstr ""
 "S'il est indiqué, ceci est le chemin d'accès du fichier des autorités de "
 "certification à utiliser pour vérifier le certificat du service appelé"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:76
+#: src/pyams_scheduler/interfaces/task/rest.py:78
 msgid "Connection timeout"
 msgstr "Délai de réponse"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:77
+#: src/pyams_scheduler/interfaces/task/rest.py:79
 msgid ""
 "Connection timeout, in seconds; keep empty to use system's default, which is "
 "also none by default"
 msgstr "Délai de réponse, en secondes"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:82
+#: src/pyams_scheduler/interfaces/task/rest.py:84
 msgid "Allow redirects?"
 msgstr "Autoriser les redirections"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:83
+#: src/pyams_scheduler/interfaces/task/rest.py:85
 msgid "If disabled, redirections will now be handled"
 msgstr ""
 "Si cette option est désactivées, les redirections éventuelles ne seront pas "
 "prises en charge"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:87
-#: src/pyams_scheduler/interfaces/task/ssh.py:86
+#: src/pyams_scheduler/interfaces/task/rest.py:89
+#: src/pyams_scheduler/interfaces/task/ssh.py:88
 msgid "OK status"
 msgstr "Statuts OK"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:88
+#: src/pyams_scheduler/interfaces/task/rest.py:90
 msgid "Comma-separated list of HTTP status which may be considered as success"
 msgstr "Liste de codes HTTP considérés comme \"OK\", séparés par des virgules"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:93
+#: src/pyams_scheduler/interfaces/task/rest.py:95
 msgid "Use proxy server?"
 msgstr "Utiliser un serveur proxy"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:94
+#: src/pyams_scheduler/interfaces/task/rest.py:96
 msgid "Check if an HTTP proxy is required"
 msgstr "Indique si l'utilisation d'un proxy HTTP(S) est nécessaire"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:98
+#: src/pyams_scheduler/interfaces/task/rest.py:100
 msgid "Proxy server"
 msgstr "Serveur proxy"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:99
+#: src/pyams_scheduler/interfaces/task/rest.py:101
 msgid "Proxy server name"
 msgstr "Nom du serveur du service proxy"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:102
+#: src/pyams_scheduler/interfaces/task/rest.py:104
 msgid "Proxy port"
 msgstr "Numéro de port"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:103
+#: src/pyams_scheduler/interfaces/task/rest.py:105
 msgid "Proxy server port"
 msgstr "Numéro de port du service proxy"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:107
+#: src/pyams_scheduler/interfaces/task/rest.py:109
 msgid "Proxy user name"
 msgstr "Code utilisateur"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:110
+#: src/pyams_scheduler/interfaces/task/rest.py:112
 msgid "Proxy password"
 msgstr "Mot de passe"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:113
+#: src/pyams_scheduler/interfaces/task/rest.py:115
 msgid "Required authentication?"
 msgstr "Authentification basique"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:118
+#: src/pyams_scheduler/interfaces/task/rest.py:120
 #: src/pyams_scheduler/interfaces/task/sync.py:114
-#: src/pyams_scheduler/interfaces/task/ssh.py:47
+#: src/pyams_scheduler/interfaces/task/ssh.py:49
 msgid "User name"
 msgstr "Code utilisateur"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:119
+#: src/pyams_scheduler/interfaces/task/rest.py:121
 msgid "Service login"
 msgstr "Code utilisateur d'accès au service"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:122
+#: src/pyams_scheduler/interfaces/task/rest.py:124
 #: src/pyams_scheduler/interfaces/task/sync.py:123
-#: src/pyams_scheduler/interfaces/task/ssh.py:56
+#: src/pyams_scheduler/interfaces/task/ssh.py:58
 msgid "Password"
 msgstr "Mot de passe"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:123
+#: src/pyams_scheduler/interfaces/task/rest.py:125
 msgid "Service password"
 msgstr "Mot de passe d'accès au service"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:126
+#: src/pyams_scheduler/interfaces/task/rest.py:128
 msgid "Use JWT authority?"
 msgstr "Utiliser une autorité JWT"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:127
+#: src/pyams_scheduler/interfaces/task/rest.py:129
 msgid "If 'yes', get JWT token from authentication authority"
 msgstr ""
 "Si oui, des jetons d'authentification JWT seront acquis à partir d'une "
 "autorité d'authentification JWT"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:132
+#: src/pyams_scheduler/interfaces/task/rest.py:134
 msgid "JWT authority location"
 msgstr "Autorité d'authentification"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:133
+#: src/pyams_scheduler/interfaces/task/rest.py:135
 msgid "Base URL (protocol and hostname) or JWT authentication authority"
 msgstr ""
 "URL de base (protocole et nom d'hôte) de l'autorité d'authentification JWT"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:137
+#: src/pyams_scheduler/interfaces/task/rest.py:139
 msgid "Token getter service"
 msgstr "Service de gestion des jetons"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:138
+#: src/pyams_scheduler/interfaces/task/rest.py:140
 msgid "Method and relative URL of REST API used to get access tokens"
 msgstr ""
 "Méthode et URL relative de l'API REST utilisée pour l'acquisition des jetons "
 "JWT"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:143
+#: src/pyams_scheduler/interfaces/task/rest.py:145
 msgid "JWT login attribute"
 msgstr "Attribut de l'identifiant"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:144
+#: src/pyams_scheduler/interfaces/task/rest.py:146
 msgid "Name of the attribute containing principal ID sent to JWT authority"
 msgstr ""
 "Nom de l'attribut contenant l'identifiant du mandataire dans l'objet JSON "
 "envoyé au service d'authentification"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:149
+#: src/pyams_scheduler/interfaces/task/rest.py:151
 msgid "JWT password attribute"
 msgstr "Attribut du mot de passe"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:150
+#: src/pyams_scheduler/interfaces/task/rest.py:152
 msgid ""
 "Name of the attribute containing principal password sent to JWT authority"
 msgstr ""
 "Nom de l'attribut contenant le mot de passe du mandataire dans l'objet JSON "
 "envoyé au service d'authentification"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:155
+#: src/pyams_scheduler/interfaces/task/rest.py:157
 msgid "JWT token attribute"
 msgstr "Attribut du jeton d'accès"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:156
+#: src/pyams_scheduler/interfaces/task/rest.py:158
 msgid "Name of the attribute containing the access token in JSON response"
 msgstr ""
 "Nom de l'attribut contenant le jeton d'accès dans la réponse JSON renvoyée "
 "par le service d'authentification"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:161
+#: src/pyams_scheduler/interfaces/task/rest.py:163
 msgid "Use proxy settings for JWT API?"
 msgstr "Utiliser les paramètres du proxy pour accéder à l'API JWT ?"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:162
+#: src/pyams_scheduler/interfaces/task/rest.py:164
 msgid ""
 "If 'yes', proxy settings defined above will also be used to get access to "
 "JWT authority"
@@ -643,28 +670,28 @@ msgstr ""
 "Si 'oui', les paramètres du proxy indiqués ci-dessus seront également "
 "utilisés pour accéder à l'autorité d'authentification JWT"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:167
+#: src/pyams_scheduler/interfaces/task/rest.py:169
 msgid "Use API key?"
 msgstr "Utiliser une clé d'API"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:168
+#: src/pyams_scheduler/interfaces/task/rest.py:170
 msgid "Check if an API key can be used for authentication"
 msgstr ""
 "Sélectionner cette option pour permettre une authentification par clé d'API"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:172
+#: src/pyams_scheduler/interfaces/task/rest.py:174
 msgid "API key header"
 msgstr "En-tête HTTP"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:173
+#: src/pyams_scheduler/interfaces/task/rest.py:175
 msgid "HTTP header used to send API key"
 msgstr "Nom de l'en-tête HTTP utilisé pour transmettre la clé d'API"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:177
+#: src/pyams_scheduler/interfaces/task/rest.py:179
 msgid "API key value"
 msgstr "Clé d'API"
 
-#: src/pyams_scheduler/interfaces/task/rest.py:178
+#: src/pyams_scheduler/interfaces/task/rest.py:180
 msgid "Provided API key"
 msgstr "Valeur de la clé d'API à transmettre"
 
@@ -893,40 +920,40 @@ msgstr ""
 msgid "Settings view name"
 msgstr "Nom de la vue de paramétrage"
 
-#: src/pyams_scheduler/interfaces/task/__init__.py:387
+#: src/pyams_scheduler/interfaces/task/__init__.py:389
 msgid "Enabled?"
 msgstr "Activée ?"
 
-#: src/pyams_scheduler/interfaces/task/__init__.py:388
+#: src/pyams_scheduler/interfaces/task/__init__.py:390
 msgid "Recipient will not be notified if notification is disabled"
 msgstr ""
 "Les destinataires ne seront pas notifiés si une notification est désactivée"
 
-#: src/pyams_scheduler/interfaces/task/__init__.py:392
+#: src/pyams_scheduler/interfaces/task/__init__.py:394
 msgid "Only report errors?"
 msgstr "N'envoyer que les rapports d'erreurs ?"
 
-#: src/pyams_scheduler/interfaces/task/__init__.py:393
+#: src/pyams_scheduler/interfaces/task/__init__.py:395
 msgid "If 'Yes', only error reports will be sent to given errors target"
 msgstr ""
 "Si cette option est sélectionnée, seuls les rapports d'erreurs seront "
 "envoyés aux destinataires sélectionnés ci-dessus"
 
-#: src/pyams_scheduler/interfaces/task/__init__.py:398
+#: src/pyams_scheduler/interfaces/task/__init__.py:400
 msgid "Send empty reports?"
 msgstr "Envoyer des rapports vides ?"
 
-#: src/pyams_scheduler/interfaces/task/__init__.py:399
+#: src/pyams_scheduler/interfaces/task/__init__.py:401
 msgid "If 'No', empty reports will not be sent by mail"
 msgstr ""
 "Si cette option est sélectionnée, les rapports d'exécution vides seront "
 "également envoyés aux destinataires sélectionnés"
 
-#: src/pyams_scheduler/interfaces/task/__init__.py:428
+#: src/pyams_scheduler/interfaces/task/__init__.py:430
 msgid "Target's email"
 msgstr "Destinataires"
 
-#: src/pyams_scheduler/interfaces/task/__init__.py:429
+#: src/pyams_scheduler/interfaces/task/__init__.py:431
 msgid ""
 "Email address of report's recipient; you can enter email address in a simple "
 "form or in in a complete \"Name <adresse@domain.com>\" form"
@@ -994,7 +1021,7 @@ msgid "Protocol and host name"
 msgstr "Protocole et nom d'hôte"
 
 #: src/pyams_scheduler/interfaces/task/sync.py:103
-#: src/pyams_scheduler/interfaces/task/ssh.py:43
+#: src/pyams_scheduler/interfaces/task/ssh.py:45
 msgid "Port number"
 msgstr "Numéro de port"
 
@@ -1005,7 +1032,7 @@ msgstr ""
 "synchronisation réseau comme SFTP ou FTP"
 
 #: src/pyams_scheduler/interfaces/task/sync.py:108
-#: src/pyams_scheduler/interfaces/task/ssh.py:37
+#: src/pyams_scheduler/interfaces/task/ssh.py:39
 msgid "Automatically add host key?"
 msgstr "Ajouter automatiquement la clé de l'hôte"
 
@@ -1018,12 +1045,12 @@ msgstr ""
 "vous-même en effectuant une connexion manuelle sur ce serveur"
 
 #: src/pyams_scheduler/interfaces/task/sync.py:117
-#: src/pyams_scheduler/interfaces/task/ssh.py:50
+#: src/pyams_scheduler/interfaces/task/ssh.py:52
 msgid "Private key filename"
 msgstr "Fichier de clé privée"
 
 #: src/pyams_scheduler/interfaces/task/sync.py:118
-#: src/pyams_scheduler/interfaces/task/ssh.py:51
+#: src/pyams_scheduler/interfaces/task/ssh.py:53
 msgid ""
 "Enter name of private key file; use '~' to identify running server user home "
 "directory, as in ~/.ssh/id_rsa"
@@ -1033,7 +1060,7 @@ msgstr ""
 "l'identité duquel fonctionne le service, comme par exemple « ~/.ssh/id_rsa »"
 
 #: src/pyams_scheduler/interfaces/task/sync.py:124
-#: src/pyams_scheduler/interfaces/task/ssh.py:57
+#: src/pyams_scheduler/interfaces/task/ssh.py:59
 msgid "If not using private key, you must provide user's password"
 msgstr ""
 "Vous pouvez spécifier un mot de passe si vous ne disposez pas de clé "
@@ -1050,7 +1077,7 @@ msgstr "Chemin d'accès absolu du répertoire"
 #. pylint: disable=unsubscriptable-object
 #.
 #: src/pyams_scheduler/interfaces/task/sync.py:136
-#: src/pyams_scheduler/interfaces/task/ssh.py:65
+#: src/pyams_scheduler/interfaces/task/ssh.py:67
 msgid ""
 "You must provide a private key filename OR a password when defining remote "
 "tasks"
@@ -1058,35 +1085,35 @@ msgstr ""
 "Vous devez fournir une clé privée ou un mot de passe pour vous connecter sur "
 "une machine distante"
 
-#: src/pyams_scheduler/interfaces/task/sync.py:146
+#: src/pyams_scheduler/interfaces/task/sync.py:149
 msgid "Source directory"
 msgstr "Répertoire source"
 
-#: src/pyams_scheduler/interfaces/task/sync.py:150
+#: src/pyams_scheduler/interfaces/task/sync.py:153
 msgid "Files names filter"
 msgstr "Fichiers à synchroniser"
 
-#: src/pyams_scheduler/interfaces/task/sync.py:151
+#: src/pyams_scheduler/interfaces/task/sync.py:154
 msgid "Filter used to select only a subset of directory contents"
 msgstr ""
 "Filtre utilisé pour ne sélectionner d'une partie des fichiers contenus dans "
 "le répertoire"
 
-#: src/pyams_scheduler/interfaces/task/sync.py:156
+#: src/pyams_scheduler/interfaces/task/sync.py:159
 msgid "Recursive copy?"
 msgstr "Copie récursive"
 
-#: src/pyams_scheduler/interfaces/task/sync.py:157
+#: src/pyams_scheduler/interfaces/task/sync.py:160
 msgid "If 'yes', sub-directories will also be synchronized"
 msgstr ""
 "Si cette option est activée, la synchronisation concernera également les "
 "sous-répretoires"
 
-#: src/pyams_scheduler/interfaces/task/sync.py:161
+#: src/pyams_scheduler/interfaces/task/sync.py:164
 msgid "Follow symbolic links?"
 msgstr "Suivre les liens symboliques"
 
-#: src/pyams_scheduler/interfaces/task/sync.py:162
+#: src/pyams_scheduler/interfaces/task/sync.py:165
 msgid ""
 "If 'yes', symbolic links targets will be copied as normal files; be warmed "
 "that symbolic links can be seen as regular files while using an SFTP source!"
@@ -1096,11 +1123,11 @@ msgstr ""
 "apparaître comme des fichiers normaux lorsque vous utilisez un protocole "
 "réseau !"
 
-#: src/pyams_scheduler/interfaces/task/sync.py:168
+#: src/pyams_scheduler/interfaces/task/sync.py:171
 msgid "Ignore read errors?"
 msgstr "Ignorer les erreurs de lecture"
 
-#: src/pyams_scheduler/interfaces/task/sync.py:169
+#: src/pyams_scheduler/interfaces/task/sync.py:172
 msgid ""
 "If 'yes', source files which can't be opened will just be ignored; "
 "otherwise, read errors will stop the synchronization"
@@ -1109,11 +1136,11 @@ msgstr ""
 "ouverts seront simplement ignorés ; dans le cas contraire, la "
 "synchronisation sera interrompue"
 
-#: src/pyams_scheduler/interfaces/task/sync.py:175
+#: src/pyams_scheduler/interfaces/task/sync.py:178
 msgid "Use datetime?"
 msgstr "Utiliser le timestamp"
 
-#: src/pyams_scheduler/interfaces/task/sync.py:176
+#: src/pyams_scheduler/interfaces/task/sync.py:179
 msgid ""
 "If 'yes', last modification time will be used to compare files between "
 "source and target, and last modification date will be restored on target "
@@ -1124,22 +1151,22 @@ msgstr ""
 "cette date sera conservée (si le protocole le permet !) sur les fichiers "
 "copiés"
 
-#: src/pyams_scheduler/interfaces/task/sync.py:182
+#: src/pyams_scheduler/interfaces/task/sync.py:185
 msgid "Delete source after copy"
 msgstr "Supprimer le fichier source après la copie"
 
-#: src/pyams_scheduler/interfaces/task/sync.py:183
+#: src/pyams_scheduler/interfaces/task/sync.py:186
 msgid ""
 "If 'yes', source directory will be cleared after a successful synchronization"
 msgstr ""
 "Si cette option est activée, les fichiers sources seront supprimés après "
 "copie"
 
-#: src/pyams_scheduler/interfaces/task/sync.py:188
+#: src/pyams_scheduler/interfaces/task/sync.py:191
 msgid "Ignore delete errors?"
 msgstr "Ignorer les erreurs de suppression"
 
-#: src/pyams_scheduler/interfaces/task/sync.py:189
+#: src/pyams_scheduler/interfaces/task/sync.py:192
 msgid ""
 "If 'yes', source files which can't be deleted after copy will just be "
 "ignored; otherwise, delete errors will stop the synchronization"
@@ -1148,15 +1175,15 @@ msgstr ""
 "supprimés seront simplement ignorés ; dans le cas contraire, la "
 "synchronisation sera interrompue"
 
-#: src/pyams_scheduler/interfaces/task/sync.py:195
+#: src/pyams_scheduler/interfaces/task/sync.py:198
 msgid "Target directory"
 msgstr "Répertoire de destination"
 
-#: src/pyams_scheduler/interfaces/task/sync.py:199
+#: src/pyams_scheduler/interfaces/task/sync.py:202
 msgid "Ignore write errors?"
 msgstr "Ignorer les erreurs d'écriture"
 
-#: src/pyams_scheduler/interfaces/task/sync.py:200
+#: src/pyams_scheduler/interfaces/task/sync.py:203
 msgid ""
 "If 'yes', target files which can't be opened will just be ignored; "
 "otherwise, write errors will stop the synchronization"
@@ -1165,11 +1192,11 @@ msgstr ""
 "écrits seront simplement ignorés ; dans le cas contraire, la synchronisation "
 "sera interrompue"
 
-#: src/pyams_scheduler/interfaces/task/ssh.py:32
+#: src/pyams_scheduler/interfaces/task/ssh.py:34
 msgid "Hostname or IP address"
 msgstr "Nom d'hôte ou adresse IP"
 
-#: src/pyams_scheduler/interfaces/task/ssh.py:33
+#: src/pyams_scheduler/interfaces/task/ssh.py:35
 msgid ""
 "Enter hostname or IP address of a remote host; keep empty for local server "
 "host"
@@ -1177,29 +1204,29 @@ msgstr ""
 "Laisser ce nom vide pour utiliser un fichier local (au serveur où sont "
 "exécutées les tâches)"
 
-#: src/pyams_scheduler/interfaces/task/ssh.py:38
+#: src/pyams_scheduler/interfaces/task/ssh.py:40
 msgid "If 'yes', connection will be opened event if server key is unknown"
 msgstr ""
 "Si cette option est activée, la connexion sera ouverte même si la clé du "
 "serveur est inconnue ; dans le cas contraire, vous devrez l'intégrer par "
 "vous-même en effectuant une connexion manuelle sur ce serveur"
 
-#: src/pyams_scheduler/interfaces/task/ssh.py:78
+#: src/pyams_scheduler/interfaces/task/ssh.py:80
 msgid "SSH connection"
 msgstr "Connexion SSH"
 
-#: src/pyams_scheduler/interfaces/task/ssh.py:82
+#: src/pyams_scheduler/interfaces/task/ssh.py:84
 #: src/pyams_scheduler/task/ssh.py:102
 msgid "Command line"
 msgstr "Ligne de commande"
 
-#: src/pyams_scheduler/interfaces/task/ssh.py:83
+#: src/pyams_scheduler/interfaces/task/ssh.py:85
 msgid "Enter command line, using absolute path names"
 msgstr ""
 "Indiquer la ligne de commande avec tous ses paramètres, en utilisant des "
 "chemins absolus pour les commandes et les noms de fichiers"
 
-#: src/pyams_scheduler/interfaces/task/ssh.py:87
+#: src/pyams_scheduler/interfaces/task/ssh.py:89
 msgid ""
 "Comma-separated list of command exit codes which should be considered as "
 "success"
@@ -1207,26 +1234,26 @@ msgstr ""
 "Liste de statuts de sortie des commandes considérés comme \"OK\", séparés "
 "par des virgules"
 
-#: src/pyams_scheduler/task/rest.py:55
+#: src/pyams_scheduler/task/rest.py:56
 msgid "HTTP service"
 msgstr "Requête HTTP"
-
-#: src/pyams_scheduler/task/__init__.py:361
-#: src/pyams_scheduler/task/__init__.py:419
-#: src/pyams_scheduler/task/pipeline.py:196
-#, python-format
-msgid "Task '{}' was executed with error"
-msgstr "Une erreur s'est produite pendant l'exécution de la tâche « {} »."
 
 #: src/pyams_scheduler/task/__init__.py:364
 #: src/pyams_scheduler/task/__init__.py:422
 #: src/pyams_scheduler/task/pipeline.py:199
 #, python-format
+msgid "Task '{}' was executed with error"
+msgstr "Une erreur s'est produite pendant l'exécution de la tâche « {} »."
+
+#: src/pyams_scheduler/task/__init__.py:367
+#: src/pyams_scheduler/task/__init__.py:425
+#: src/pyams_scheduler/task/pipeline.py:202
+#, python-format
 msgid "Task '{}' was executed without error"
 msgstr "La tâche « {} » a été exécutée sans erreur."
 
-#: src/pyams_scheduler/task/__init__.py:376
-#: src/pyams_scheduler/task/__init__.py:437
+#: src/pyams_scheduler/task/__init__.py:379
+#: src/pyams_scheduler/task/__init__.py:440
 #, python-format
 msgid "An error occurred during execution of task '{}'"
 msgstr "Une erreur s'est produite pendant l'exécution de la tâche « {} »."
@@ -1235,9 +1262,29 @@ msgstr "Une erreur s'est produite pendant l'exécution de la tâche « {} »."
 msgid "Pipeline task"
 msgstr "Tâches enchaînées"
 
-#: src/pyams_scheduler/task/sync.py:100
+#: src/pyams_scheduler/task/sync.py:98
 msgid "Directory synchronization"
 msgstr "Synchronisation de répertoires"
+
+#: src/pyams_scheduler/task/progress.py:136
+msgid "Operation started in a background task"
+msgstr "L'opération a été démarrée en arrière plan"
+
+#: src/pyams_scheduler/task/progress.py:217
+msgid "Starting operation..."
+msgstr "Démarrage de l'opération..."
+
+#: src/pyams_scheduler/task/progress.py:218
+msgid "Operation error:"
+msgstr "Une erreur s'est produite :"
+
+#: src/pyams_scheduler/task/progress.py:219
+msgid "Operation completed."
+msgstr "L'opération est terminée."
+
+#: src/pyams_scheduler/task/progress.py:220
+msgid "Operation failed!"
+msgstr "Une erreur s'est produite !"
 
 #: src/pyams_scheduler/task/zmi/rest.py:59
 msgid "HTTP/REST API settings"
@@ -1327,60 +1374,60 @@ msgstr "Tâche : {}"
 msgid "Add pipeline task..."
 msgstr "Tâches enchaînées"
 
-#: src/pyams_scheduler/task/zmi/pipeline.py:153
+#: src/pyams_scheduler/task/zmi/pipeline.py:154
 msgid "Pipeline input"
 msgstr "Enchaînement des tâches"
 
-#: src/pyams_scheduler/task/zmi/sync.py:123
+#: src/pyams_scheduler/task/zmi/sync.py:150
 msgid "Synchronization settings"
 msgstr "Paramètres de synchronisation"
 
-#: src/pyams_scheduler/task/zmi/sync.py:139
+#: src/pyams_scheduler/task/zmi/sync.py:166
 msgid "Add directory synchronization..."
 msgstr "Synchronisation de répertoires"
 
-#: src/pyams_scheduler/task/zmi/notification.py:64
-#: src/pyams_scheduler/task/zmi/notification.py:219
+#: src/pyams_scheduler/task/zmi/notification.py:65
+#: src/pyams_scheduler/task/zmi/notification.py:230
 msgid "Task notifications"
 msgstr "Notifications"
 
-#: src/pyams_scheduler/task/zmi/notification.py:121
+#: src/pyams_scheduler/task/zmi/notification.py:124
 msgid "Click icon to enable or disable notification"
 msgstr "Activer ou désactiver la notification"
 
-#: src/pyams_scheduler/task/zmi/notification.py:144
+#: src/pyams_scheduler/task/zmi/notification.py:150
 msgid "Target"
 msgstr "Destinataire"
 
-#: src/pyams_scheduler/task/zmi/notification.py:154
+#: src/pyams_scheduler/task/zmi/notification.py:160
 msgid "Send errors reports only"
 msgstr "Rapports d'erreurs uniquement"
 
-#: src/pyams_scheduler/task/zmi/notification.py:166
+#: src/pyams_scheduler/task/zmi/notification.py:172
 msgid "Send all reports"
 msgstr "Tous les rapports d'exécution"
 
-#: src/pyams_scheduler/task/zmi/notification.py:177
+#: src/pyams_scheduler/task/zmi/notification.py:183
 msgid "Send empty reports"
 msgstr "Envoyer des rapports vides"
 
-#: src/pyams_scheduler/task/zmi/notification.py:189
+#: src/pyams_scheduler/task/zmi/notification.py:195
 msgid "Don't send empty reports"
 msgstr "Pas de rapports vides"
 
-#: src/pyams_scheduler/task/zmi/notification.py:221
+#: src/pyams_scheduler/task/zmi/notification.py:232
 msgid "List of defined task notifications"
 msgstr "Liste des notifications"
 
-#: src/pyams_scheduler/task/zmi/notification.py:231
+#: src/pyams_scheduler/task/zmi/notification.py:242
 msgid "New notification properties"
 msgstr "Propriétés de la nouvelle notification"
 
-#: src/pyams_scheduler/task/zmi/notification.py:265
+#: src/pyams_scheduler/task/zmi/notification.py:276
 msgid "Notification properties"
 msgstr "Propriétés de la notification"
 
-#: src/pyams_scheduler/task/zmi/notification.py:299
+#: src/pyams_scheduler/task/zmi/notification.py:310
 msgid "Add mail notification..."
 msgstr "Notification par mail"
 
@@ -1391,6 +1438,9 @@ msgstr "Ligne de commande"
 #: src/pyams_scheduler/task/zmi/ssh.py:105
 msgid "Add local/remote command launcher..."
 msgstr "Commande locale ou distante"
+
+#~ msgid "--"
+#~ msgstr "--"
 
 #~ msgid "Use input list as single input"
 #~ msgstr "Utiliser une liste de paramètres comme un paramètre unique"
