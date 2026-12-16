@@ -257,7 +257,8 @@ class BaseProgressTask(Task):
                                     else ERROR_END_STATUS,
                                 message=translate(self.completed_label) if success
                                     else translate(self.failed_label),
-                                events=events)
+                                events=events,
+                                notify=self.notify_on_finish)
         return (TASK_STATUS_OK if success else TASK_STATUS_ERROR), None
 
     def run_operation(self, context, request, progress, commit=None):

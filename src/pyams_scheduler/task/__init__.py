@@ -156,6 +156,8 @@ class BaseTaskMixin:
     is_zodb_task = False
     max_transaction_attempts = 1
 
+    notify_on_finish = True
+
     def __init__(self):
         history = self.history = TaskHistoryContainer()
         locate(history, self, '++history++')
@@ -380,7 +382,7 @@ class BaseTaskMixin:
                                                        "'{}'")).format(self.name)
                             message = self.get_chat_message(request, scheduler, TASK_STATUS_FAIL,
                                                             message_text, history_item)
-                if notify and (message is not None):
+                if notify and (message is not None) and self.notify_on_finish:
                     message.send()
                 registry.notify(AfterRunJobEvent(self, status, result))
                 if notify:
@@ -443,7 +445,7 @@ class BaseTaskMixin:
                                                         message_text, history_item)
                 if t.status == COMMITTED_STATUS:
                     break
-        if notify and (message is not None):
+        if notify and (message is not None) and self.notify_on_finish:
             message.send()
         registry.notify(AfterRunJobEvent(self, status, result))
         if notify:

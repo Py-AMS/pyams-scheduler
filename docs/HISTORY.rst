@@ -1,6 +1,11 @@
 Changelog
 =========
 
+3.2.0
+-----
+ - added "notify_on_finish" property to tasks, which can be used to disable final notification when
+   a task is finished
+
 3.1.0
 -----
  - added "progress" module to provide a base class which can be used to handle long-running operations
