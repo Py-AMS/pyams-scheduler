@@ -59,6 +59,7 @@ from pyams_utils.adapter import ContextAdapter, adapter_config, query_adapter
 from pyams_utils.date import get_duration
 from pyams_utils.factory import create_object, factory_config
 from pyams_utils.interfaces.transaction import ITransactionClient
+from pyams_utils.list import unique_iter
 from pyams_utils.registry import get_local_registry, get_pyramid_registry, get_utility, query_utility, \
     set_local_registry
 from pyams_utils.request import check_request
@@ -234,7 +235,7 @@ class BaseTaskMixin:
                 if ITaskContainer.providedBy(item):
                     yield item.__name__
 
-        yield from reversed(list(get_elements()))
+        yield from reversed(list(unique_iter(get_elements())))
 
     def get_trigger(self):
         """Task trigger getter"""
@@ -355,7 +356,7 @@ class BaseTaskMixin:
                     end_date = datetime.now(timezone.utc)
                     duration = (end_date - start_date).total_seconds()
                     report.write(f'Task duration: '
-                                   f'{get_duration(start_date, end_date, request=request)}')
+                                 f'{get_duration(start_date, end_date, request=request)}')
                     if index > 0:
                         report.write(f' (on attempt #{index+1})')
                     report.writeln('\n')
@@ -406,17 +407,19 @@ class BaseTaskMixin:
         tm = ITransactionManager(self)  # pylint: disable=invalid-name
         try:
             registry.notify(BeforeRunJobEvent(self))
-            (status, result) = self.run(report, **kwargs)
-            if status == TASK_STATUS_FAIL:
-                raise FailedTaskRunException
-            end_date = datetime.now(timezone.utc)
-            duration = (end_date - start_date).total_seconds()
-            report.writeln(f'Task duration: '
-                           f'{get_duration(start_date, end_date, request=request)}', suffix='\n')
-            position = report.tell()
+            report_position = None
             for attempt in tm.attempts(number=self.max_transaction_attempts):
                 with attempt as t:  # pylint: disable=invalid-name
-                    report.seek(position)
+                    (status, result) = self.run(report, **kwargs)
+                    if status == TASK_STATUS_FAIL:
+                        raise FailedTaskRunException
+                    end_date = datetime.now(timezone.utc)
+                    duration = (end_date - start_date).total_seconds()
+                    report.writeln(f'Task duration: '
+                                   f'{get_duration(start_date, end_date, request=request)}', suffix='\n')
+                    if not report_position:
+                        report_position = report.tell()
+                    report.seek(report_position)
                     report.truncate()
                     if notify:
                         history_item = self.store_report(result, report, status, start_date, duration)
