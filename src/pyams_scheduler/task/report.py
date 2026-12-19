@@ -50,10 +50,6 @@ class Report:
         return self.report.truncate()
         
     def write(self, value, prefix='', suffix=''):
-        if prefix and self.padding:
-            prefix = f"{'>' * self.padding} {prefix}"
-        if suffix and self.padding:
-            suffix = f"{'>' * self.padding} {suffix}"
         return self.report.write(f"{'>' * self.padding}{prefix}{value}{suffix}")
     
     def writeln(self, value, prefix='', suffix=''):

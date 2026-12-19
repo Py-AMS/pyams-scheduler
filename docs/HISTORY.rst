@@ -1,6 +1,12 @@
 Changelog
 =========
 
+3.2.1
+-----
+ - updated transactions management in external tasks to be sure that a task which is deleted at the end of his
+   execution is correctly committed
+ - updated padding management in task report
+
 3.2.0
 -----
  - added "notify_on_finish" property to tasks, which can be used to disable final notification when
